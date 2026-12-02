@@ -10,8 +10,8 @@ get_header();
 					<section class="breadcrumbs">
 						<ul class="list-unstyled breadcrumbs__list" itemscope="" itemtype="http://schema.org/BreadcrumbList">
 							<li class="breadcrumbs__item" itemprop="itemListElement" itemscope="" itemtype="http://schema.org/ListItem">
-								<a href="<?php echo home_url(); ?>" class="breadcrumbs__link" itemscope="" itemtype="http://schema.org/Thing" itemprop="item">
-									<span class="breadcrumbs__name" itemprop="name"><?php $home_title = get_the_title( get_option('page_on_front') ); echo $home_title; ?></span>
+								<a href="<?php echo esc_url( home_url() ); ?>" class="breadcrumbs__link" itemscope="" itemtype="http://schema.org/Thing" itemprop="item">
+									<span class="breadcrumbs__name" itemprop="name"><?php $home_title = get_the_title( get_option('page_on_front') ); echo esc_html( $home_title ); ?></span>
 								</a>
 								>
 							</li>
@@ -66,7 +66,7 @@ get_header();
 							<?php
 							$term_description = term_description();
 							if ( ! empty( $term_description ) ) {
-								echo '<div class="category-description">' . $term_description . '</div>';
+								echo '<div class="category-description">' . wp_kses_post( $term_description ) . '</div>';
 							}
 							?>
 						</div>
@@ -101,9 +101,9 @@ get_header();
 										?>
 										<div class="product-item-image">
 											<div class="product-item-shop__title" style="background-color: <?php echo esc_attr($title_color); ?>;">
-												<a href="<?php echo add_query_arg('cat', $current_term->term_id, get_permalink()); ?>" aria-current=""><?php the_title(); ?></a>
+												<a href="<?php echo esc_url( add_query_arg('cat', $current_term->term_id, get_permalink()) ); ?>" aria-current=""><?php the_title(); ?></a>
 											</div>
-											<a href="<?php echo add_query_arg('cat', $current_term->term_id, get_permalink()); ?>" class="image-link">
+											<a href="<?php echo esc_url( add_query_arg('cat', $current_term->term_id, get_permalink()) ); ?>" class="image-link">
 												<?php
 												$img_id = (int) get_post_thumbnail_id();
 												if ($img_id > 0) {
@@ -123,7 +123,7 @@ get_header();
 												?>
 											</a>
 											<div>
-												<a href="<?php echo add_query_arg('cat', $current_term->term_id, get_permalink()); ?>" class="myRecipyBtn"><?php echo __('לפרטים נוספים>', 'easyline'); ?></a>
+												<a href="<?php echo esc_url( add_query_arg('cat', $current_term->term_id, get_permalink()) ); ?>" class="myRecipyBtn"><?php echo esc_html__('לפרטים נוספים>', 'easyline'); ?></a>
 											</div>
 										</div>
 									</div>

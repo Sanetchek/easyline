@@ -58,8 +58,8 @@ if ($med_categories && !is_wp_error($med_categories)) {
 					<section class="breadcrumbs">
 						<ul class="list-unstyled breadcrumbs__list" itemscope="" itemtype="http://schema.org/BreadcrumbList">
 							<li class="breadcrumbs__item" itemprop="itemListElement" itemscope="" itemtype="http://schema.org/ListItem">
-								<a href="<?php echo home_url(); ?>" class="breadcrumbs__link" itemscope="" itemtype="http://schema.org/Thing" itemprop="item">
-									<span class="breadcrumbs__name" itemprop="name"><?php $home_title = get_the_title( get_option('page_on_front') ); echo $home_title; ?></span>
+								<a href="<?php echo esc_url( home_url() ); ?>" class="breadcrumbs__link" itemscope="" itemtype="http://schema.org/Thing" itemprop="item">
+									<span class="breadcrumbs__name" itemprop="name"><?php $home_title = get_the_title( get_option('page_on_front') ); echo esc_html( $home_title ); ?></span>
 								</a>
 								>
 							</li>
@@ -226,16 +226,10 @@ if ($med_categories && !is_wp_error($med_categories)) {
 
 <script defer>
 document.addEventListener('DOMContentLoaded', function() {
-	// Скрываем параметр 'cat' из URL если он есть
 	if (window.location.search.includes('cat=')) {
-		console.log('Found cat parameter in URL:', window.location.search);
-		// Создаем новый URL без параметра cat
 		const url = new URL(window.location);
 		url.searchParams.delete('cat');
-
-		// Заменяем URL в браузере без перезагрузки страницы
 		window.history.replaceState({}, document.title, url.pathname + url.search);
-		console.log('URL cleaned:', url.pathname + url.search);
 	}
 });
 </script>

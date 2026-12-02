@@ -4,56 +4,102 @@ if (!get_option('whatsapp_number')) {
     add_option('whatsapp_number', '972500000000'); // Default Israeli number
 }
 
-// Add WhatsApp number settings to WordPress admin
-add_action('admin_menu', function() {
-    add_options_page(
-        'WhatsApp Settings',
-        'WhatsApp Number',
-        'manage_options',
-        'whatsapp-settings',
-        'whatsapp_settings_page'
-    );
+/**
+ * Google Maps JS API key: theme option first, then wp-config constant fallback.
+ */
+function easyline_get_google_maps_api_key(): string {
+	$from_option = sanitize_text_field((string) get_option('easyline_google_maps_api_key', ''));
+	if ($from_option !== '') {
+		return $from_option;
+	}
+
+	if (defined('EASYLINE_GOOGLE_MAPS_API_KEY')) {
+		return sanitize_text_field((string) EASYLINE_GOOGLE_MAPS_API_KEY);
+	}
+
+	return '';
+}
+
+// Theme settings (WhatsApp + Google Maps) under Settings
+add_action('admin_menu', function () {
+	add_options_page(
+		__('EasyLine Theme Settings', 'easyline'),
+		__('EasyLine Settings', 'easyline'),
+		'manage_options',
+		'whatsapp-settings',
+		'whatsapp_settings_page'
+	);
 });
 
 function whatsapp_settings_page() {
-    if (isset($_POST['save_whatsapp_settings'])) {
-        if (!wp_verify_nonce($_POST['whatsapp_nonce'], 'save_whatsapp_settings')) {
-            wp_die('Security check failed');
-        }
+	if (isset($_POST['save_whatsapp_settings'])) {
+		if (!isset($_POST['whatsapp_nonce']) || !wp_verify_nonce(sanitize_text_field(wp_unslash($_POST['whatsapp_nonce'])), 'save_whatsapp_settings')) {
+			wp_die('Security check failed');
+		}
 
-        $whatsapp_number = sanitize_text_field($_POST['whatsapp_number']);
-        update_option('whatsapp_number', $whatsapp_number);
-        echo '<div class="notice notice-success"><p>WhatsApp number saved successfully!</p></div>';
-    }
+		if (!current_user_can('manage_options')) {
+			wp_die('Security check failed');
+		}
 
-    $current_number = get_option('whatsapp_number', '972500000000');
-    ?>
-    <div class="wrap">
-        <h1>WhatsApp Settings</h1>
-        <form method="post" action="">
-            <?php wp_nonce_field('save_whatsapp_settings', 'whatsapp_nonce'); ?>
-            <table class="form-table">
-                <tr>
-                    <th scope="row">
-                        <label for="whatsapp_number"><?php _e('WhatsApp Number', 'easyline'); ?></label>
-                    </th>
-                    <td>
-                        <input type="text"
-                               id="whatsapp_number"
-                               name="whatsapp_number"
-                               value="<?php echo esc_attr($current_number); ?>"
-                               class="regular-text"
-                               placeholder="972500000000" />
-                        <p class="description">
-                            <?php _e('Enter WhatsApp number without + sign (e.g., 972500000000 for Israel number +972-50-0000000)', 'easyline'); ?>
-                        </p>
-                    </td>
-                </tr>
-            </table>
-            <?php submit_button('Save Settings', 'primary', 'save_whatsapp_settings'); ?>
-        </form>
-    </div>
-    <?php
+		$whatsapp_number = preg_replace(
+			'/\D+/',
+			'',
+			sanitize_text_field(wp_unslash($_POST['whatsapp_number'] ?? ''))
+		);
+		update_option('whatsapp_number', is_string($whatsapp_number) ? $whatsapp_number : '');
+
+		$maps_key = sanitize_text_field(wp_unslash($_POST['easyline_google_maps_api_key'] ?? ''));
+		update_option('easyline_google_maps_api_key', $maps_key);
+
+		echo '<div class="notice notice-success"><p>' . esc_html__('Settings saved successfully.', 'easyline') . '</p></div>';
+	}
+
+	$current_number = get_option('whatsapp_number', '972500000000');
+	$current_maps_key = (string) get_option('easyline_google_maps_api_key', '');
+	?>
+	<div class="wrap">
+		<h1><?php echo esc_html__('EasyLine Theme Settings', 'easyline'); ?></h1>
+		<form method="post" action="">
+			<?php wp_nonce_field('save_whatsapp_settings', 'whatsapp_nonce'); ?>
+			<table class="form-table">
+				<tr>
+					<th scope="row">
+						<label for="whatsapp_number"><?php esc_html_e('WhatsApp Number', 'easyline'); ?></label>
+					</th>
+					<td>
+						<input type="text"
+							   id="whatsapp_number"
+							   name="whatsapp_number"
+							   value="<?php echo esc_attr((string) $current_number); ?>"
+							   class="regular-text"
+							   placeholder="972500000000" />
+						<p class="description">
+							<?php esc_html_e('Enter WhatsApp number without + sign (e.g., 972500000000 for Israel number +972-50-0000000)', 'easyline'); ?>
+						</p>
+					</td>
+				</tr>
+				<tr>
+					<th scope="row">
+						<label for="easyline_google_maps_api_key"><?php esc_html_e('Google Maps API Key', 'easyline'); ?></label>
+					</th>
+					<td>
+						<input type="text"
+							   id="easyline_google_maps_api_key"
+							   name="easyline_google_maps_api_key"
+							   value="<?php echo esc_attr($current_maps_key); ?>"
+							   class="regular-text"
+							   autocomplete="off"
+							   placeholder="AIza..." />
+						<p class="description">
+							<?php esc_html_e('Used on the contact page map. Saved in WordPress options. If empty, falls back to EASYLINE_GOOGLE_MAPS_API_KEY in wp-config.php when defined. Restrict the key by HTTP referrer in Google Cloud Console.', 'easyline'); ?>
+						</p>
+					</td>
+				</tr>
+			</table>
+			<?php submit_button(__('Save Settings', 'easyline'), 'primary', 'save_whatsapp_settings'); ?>
+		</form>
+	</div>
+	<?php
 }
 
 // Theme Setup
@@ -188,9 +234,18 @@ function theme_enqueue_assets() {
 
 	wp_enqueue_script('commonjs', $uri . '/js/common.js', array('jquery', 'app'), easyline_asset_version('/js/common.js'), true);
 
-	// Google Maps (only for contact template)
+	// Google Maps (contact template): option first, then wp-config constant.
 	if (is_page_template('template-contact.php')) {
-		wp_enqueue_script('google-maps', 'https://maps.googleapis.com/maps/api/js?key=AIzaSyDrAZjN-RkZB0XRSnjrxvmkX7v3r96n8vk', array(), null, true);
+		$maps_key = easyline_get_google_maps_api_key();
+		if ($maps_key !== '') {
+			// add_query_arg() encodes the value; do not pre-encode.
+			$maps_url = add_query_arg(
+				'key',
+				$maps_key,
+				'https://maps.googleapis.com/maps/api/js'
+			);
+			wp_enqueue_script('google-maps', esc_url_raw($maps_url), array(), null, true);
+		}
 	}
 
 	if (is_page_template('template-muscle-health-performance.php')) {

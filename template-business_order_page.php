@@ -33,10 +33,10 @@ if (!is_array($cities)) {
             <section class="breadcrumbs">
               <ul class="list-unstyled breadcrumbs__list">
                 <li class="breadcrumbs__item" itemprop="itemListElement">
-                  <a href="<?= home_url(); ?>" class="breadcrumbs__link" itemprop="item">
+                  <a href="<?php echo esc_url( home_url() ); ?>" class="breadcrumbs__link" itemprop="item">
                     <span class="breadcrumbs__name"
                       itemprop="name"><?php $home_title = get_the_title(get_option('page_on_front'));
-                      echo $home_title; ?></span>
+                      echo esc_html( $home_title ); ?></span>
                   </a>
                   >
                 </li>
@@ -90,7 +90,7 @@ if (!is_array($cities)) {
                   <datalist id="my_country_field_list">
                     <?php
                     foreach ($cities as $city) {
-                        echo ('<option value="' . trim($city['city_name']) . '">');
+                        echo '<option value="' . esc_attr( trim( (string) $city['city_name'] ) ) . '">';
                     }
                     ?>
                   </datalist>
@@ -121,8 +121,8 @@ if (!is_array($cities)) {
                             );
                             ?>
                             <div class="product_data">
-                              <h4 class="title"><?= get_the_title($item['product']); ?></h4>
-                              <?= $item['short_description'] ?>
+                              <h4 class="title"><?php echo esc_html( get_the_title($item['product']) ); ?></h4>
+                              <?php echo wp_kses_post( (string) $item['short_description'] ); ?>
                               <input type="hidden" id="product-units-<?= esc_attr( $item['product'] ); ?>"
                                   name="product_units__<?= esc_attr( $item['product'] ); ?>"
                                   data-value="<?= esc_attr( get_the_title( $item['product'] ) ); ?>"
@@ -168,11 +168,11 @@ if (!is_array($cities)) {
                             );
                             ?>
                             <div class="product_data">
-                              <h4 class="title"><?= get_the_title($item['product']); ?></h4>
-                              <?= $item['short_description'] ?>
-                              <input type="hidden" name="product_cartons__<?= $item['product']; ?>"
-                                data-value="<?= get_the_title($item['product']); ?>"
-                                class="addToForm product_cartons__<?= $item['product']; ?>">
+                              <h4 class="title"><?php echo esc_html( get_the_title($item['product']) ); ?></h4>
+                              <?php echo wp_kses_post( (string) $item['short_description'] ); ?>
+                              <input type="hidden" name="product_cartons__<?= esc_attr( $item['product'] ); ?>"
+                                data-value="<?= esc_attr( get_the_title($item['product']) ); ?>"
+                                class="addToForm product_cartons__<?= esc_attr( $item['product'] ); ?>">
                               <div class="d-flex">
                                 <button type="button" class="addCounter"
                                   data-counter=".product_counter__<?= esc_attr( $item['product'] ); ?>"
@@ -241,7 +241,7 @@ jQuery(document).ready(($) => {
   $('#id_card').on('change', function() {
     if ($(this).val().length !== 9) {
       $(this).focus();
-      alert('<?= $curent_lang['no_correct'] ?>');
+      alert(<?php echo wp_json_encode( $curent_lang['no_correct'] ); ?>);
     }
   })
 
@@ -270,7 +270,6 @@ jQuery(document).ready(($) => {
         $('.preloader').addClass('active');
       },
       success: function(data) {
-        console.log(data);
         $('.preloader img').css('display', 'none');
         $('.preloader .thanks').fadeIn();
         $('#business_order_form')[0].reset();

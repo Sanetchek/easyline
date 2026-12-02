@@ -1,4 +1,8 @@
 <?php
+if (!defined('ABSPATH')) {
+	exit;
+}
+
 // Custom Post Type: Medical Product
 add_action('init', function () {
     register_post_type('med_product', [
@@ -33,6 +37,7 @@ add_action('init', function () {
 add_action('med_category_add_form_fields', function () {
     ?>
         <div class="form-field term-group">
+            <?php wp_nonce_field('save_med_category_image', 'med_category_image_nonce'); ?>
             <label for="med_category_image_id"><?php _e('Category Image', 'easyline'); ?></label>
             <input type="hidden" id="med_category_image_id" name="med_category_image_id" value="" />
             <div id="med_category_image_preview"></div>
@@ -49,6 +54,7 @@ add_action('med_category_edit_form_fields', function ($term) {
         <tr class="form-field term-group-wrap">
             <th scope="row"><label for="med_category_image_id"><?php _e('Category Image', 'easyline'); ?></label></th>
             <td>
+                <?php wp_nonce_field('save_med_category_image', 'med_category_image_nonce'); ?>
                 <input type="hidden" id="med_category_image_id" name="med_category_image_id" value="<?php echo esc_attr($image_id); ?>" />
                 <div id="med_category_image_preview">
                     <?php if ($image_id)
@@ -67,8 +73,22 @@ add_action('created_med_category', 'save_med_category_image_id');
 add_action('edited_med_category', 'save_med_category_image_id');
 function save_med_category_image_id($term_id)
 {
+    if (
+        !isset($_POST['med_category_image_nonce'])
+        || !wp_verify_nonce(
+            sanitize_text_field(wp_unslash($_POST['med_category_image_nonce'])),
+            'save_med_category_image'
+        )
+    ) {
+        return;
+    }
+
+    if (!current_user_can('edit_term', $term_id) && !current_user_can('manage_categories')) {
+        return;
+    }
+
     if (isset($_POST['med_category_image_id'])) {
-        update_term_meta($term_id, 'med_category_image_id', (int) $_POST['med_category_image_id']);
+        update_term_meta($term_id, 'med_category_image_id', absint($_POST['med_category_image_id']));
     }
 }
 
@@ -170,7 +190,14 @@ add_action('admin_enqueue_scripts', function ($hook) {
         var frame;
         function refreshImage(id, url){
             $('#med_category_image_id').val(id);
-            $('#med_category_image_preview').html('<img src=\"'+url+'\" style=\"max-width:150px;height:auto;\" />');
+            var \$preview = $('#med_category_image_preview');
+            \$preview.empty();
+            if (url) {
+                \$('<img>', {
+                    src: url,
+                    css: { maxWidth: '150px', height: 'auto' }
+                }).appendTo(\$preview);
+            }
             $('.remove_image_button').show();
         }
         $('.upload_image_button').on('click', function(e){
@@ -182,13 +209,16 @@ add_action('admin_enqueue_scripts', function ($hook) {
             });
             frame.on('select', function(){
                 var attachment = frame.state().get('selection').first().toJSON();
-                refreshImage(attachment.id, attachment.sizes.thumbnail.url);
+                var thumbUrl = (attachment.sizes && attachment.sizes.thumbnail && attachment.sizes.thumbnail.url)
+                    ? attachment.sizes.thumbnail.url
+                    : attachment.url;
+                refreshImage(attachment.id, thumbUrl);
             });
             frame.open();
         });
         $('.remove_image_button').on('click', function(){
             $('#med_category_image_id').val('');
-            $('#med_category_image_preview').html('');
+            $('#med_category_image_preview').empty();
             $(this).hide();
         });
     });

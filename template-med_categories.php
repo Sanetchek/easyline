@@ -11,8 +11,8 @@ get_header();
 					<section class="breadcrumbs">
 						<ul class="list-unstyled breadcrumbs__list" itemscope="" itemtype="http://schema.org/BreadcrumbList">
 							<li class="breadcrumbs__item" itemprop="itemListElement" itemscope="" itemtype="http://schema.org/ListItem">
-								<a href="<?php echo home_url(); ?>" class="breadcrumbs__link" itemscope="" itemtype="http://schema.org/Thing" itemprop="item">
-									<span class="breadcrumbs__name" itemprop="name"><?php $home_title = get_the_title( get_option('page_on_front') ); echo $home_title; ?></span>
+								<a href="<?php echo esc_url( home_url() ); ?>" class="breadcrumbs__link" itemscope="" itemtype="http://schema.org/Thing" itemprop="item">
+									<span class="breadcrumbs__name" itemprop="name"><?php $home_title = get_the_title( get_option('page_on_front') ); echo esc_html( $home_title ); ?></span>
 								</a>
 								>
 							</li>
@@ -64,12 +64,12 @@ get_header();
 									<div class="product-item product-item-shop blog-page category-card">
 										<div class="product-item-image">
 											<div class="product-item-shop__title" style="background-color: <?php echo esc_attr($category_color); ?>;">
-												<a href="<?php echo get_term_link($category); ?>" aria-current="">
+												<a href="<?php echo esc_url( get_term_link($category) ); ?>" aria-current="">
 													<?php echo esc_html($category->name); ?>
 												</a>
 											</div>
 
-											<a href="<?php echo get_term_link($category); ?>" class="image-link">
+											<a href="<?php echo esc_url( get_term_link($category) ); ?>" class="image-link">
 												<?php
 												if ($category_image_id) {
 													echo easyline_image( // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped
@@ -102,8 +102,8 @@ get_header();
 												</p>
 
 												<div>
-													<a href="<?php echo get_term_link($category); ?>" class="myRecipyBtn">
-														<?php echo __('View Products', 'easyline'); ?>
+													<a href="<?php echo esc_url( get_term_link($category) ); ?>" class="myRecipyBtn">
+														<?php echo esc_html__('View Products', 'easyline'); ?>
 													</a>
 
 
@@ -120,7 +120,7 @@ get_header();
 						</div>
 
 						<div class="image-big">
-							<img src="<?php echo get_template_directory_uri(); ?>/img/shop.png" alt="<?php echo esc_attr__( 'Shop', 'easyline' ); ?>" />
+							<img src="<?php echo esc_url( get_template_directory_uri() . '/img/shop.png' ); ?>" alt="<?php echo esc_attr__( 'Shop', 'easyline' ); ?>" />
 						</div>
 					</div>
 				</div>
@@ -130,11 +130,19 @@ get_header();
 </main>
 
 <!-- Floating WhatsApp Button (Mobile Only) -->
+<?php
+$whatsapp_number = preg_replace( '/\D+/', '', (string) get_option( 'whatsapp_number', '972500000000' ) );
+if ( ! is_string( $whatsapp_number ) || $whatsapp_number === '' ) {
+	$whatsapp_number = '972500000000';
+}
+$whatsapp_text = rawurlencode( __( 'היי! אני מעוניין לקבל מידע על הקטגוריות שלכם', 'easyline' ) );
+$whatsapp_href = 'https://wa.me/' . $whatsapp_number . '?text=' . $whatsapp_text;
+?>
 <div class="floating-whatsapp">
-	<a href="https://wa.me/<?php echo get_option('whatsapp_number', '972500000000'); ?>?text=<?php echo urlencode(__('היי! אני מעוניין לקבל מידע על הקטגוריות שלכם', 'easyline')); ?>"
+	<a href="<?php echo esc_url( $whatsapp_href ); ?>"
 	   target="_blank"
 	   rel="noopener noreferrer"
-	   aria-label="<?php echo __('Contact via WhatsApp', 'easyline'); ?>">
+	   aria-label="<?php echo esc_attr__( 'Contact via WhatsApp', 'easyline' ); ?>">
 		<i class="fa fa-whatsapp"></i>
 	</a>
 </div>

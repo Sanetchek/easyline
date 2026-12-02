@@ -1,4 +1,8 @@
 <?php
+if (!defined('ABSPATH')) {
+	exit;
+}
+
 // Add GTM script to head
 function add_gtm_script_to_head() {
   ?>

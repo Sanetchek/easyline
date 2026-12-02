@@ -16,8 +16,8 @@ get_header();
 					<section class="breadcrumbs">
 								<ul class="list-unstyled breadcrumbs__list" itemscope="" itemtype="http://schema.org/BreadcrumbList">
 									<li class="breadcrumbs__item" itemprop="itemListElement" itemscope="" itemtype="http://schema.org/ListItem">
-										<a href="<?php echo home_url(); ?>" class="breadcrumbs__link" itemscope="" itemtype="http://schema.org/Thing" itemprop="item">
-											<span class="breadcrumbs__name" itemprop="name"><?php $home_title = get_the_title( get_option('page_on_front') ); echo $home_title; ?></span>
+										<a href="<?php echo esc_url( home_url() ); ?>" class="breadcrumbs__link" itemscope="" itemtype="http://schema.org/Thing" itemprop="item">
+											<span class="breadcrumbs__name" itemprop="name"><?php $home_title = get_the_title( get_option('page_on_front') ); echo esc_html( $home_title ); ?></span>
 										</a>
 										>
 									</li>
@@ -53,10 +53,10 @@ get_header();
 									<div class="product-item product-item-shop">
 										<div class="product-item-image">
 											<div class="product-item-shop__title">
-												<a href="<?php echo get_category_link($cat->term_id); ?>"><?php echo $cat->name; ?></a>
+												<a href="<?php echo esc_url( get_category_link($cat->term_id) ); ?>"><?php echo esc_html( $cat->name ); ?></a>
 											</div>
 
-											<div class="product-item-shop__desc"><?php  echo category_description($cat->term_id); ?></div>
+											<div class="product-item-shop__desc"><?php echo wp_kses_post( category_description($cat->term_id) ); ?></div>
 
 										 <?php $thumbnail_id = (int) get_term_meta( $cat->term_id, 'thumbnail_id', true ); ?>
 											<a href="<?php echo esc_url( get_category_link( $cat->term_id ) ); ?>" class="image-link"><?php

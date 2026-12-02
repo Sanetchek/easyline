@@ -10,7 +10,7 @@ get_header(); ?>
 						<div class="content-top">
 							<h1 class="title"><?php _e('חיפוש ', 'easyline') ?></h1>
 						</div>
-						<?php if ($_GET["s"]){ ?>
+						<?php if ( get_search_query() !== '' ) { ?>
 							<div id="loop" class="row bg_white" >
 							<?php    if (have_posts()) : ?>
 							<?php  while(have_posts()) : the_post(); ?>

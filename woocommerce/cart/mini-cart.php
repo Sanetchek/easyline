@@ -27,7 +27,7 @@ do_action( 'woocommerce_before_mini_cart' ); ?>
 		$user_info = get_userdata(get_current_user_id());
 		$first_name = $user_info->first_name;
 		$last_name = $user_info->last_name;
-		echo $first_name .' '. $last_name;
+		echo esc_html( $first_name . ' ' . $last_name );
 } else { echo __('מחובר: לקוח אורח', 'easyline'); }?></div>
 	<div class="basket-right-content" id="test2">
 		<div class="info">

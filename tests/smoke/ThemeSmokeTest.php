@@ -12,6 +12,7 @@ $required = [
     'MuscleHealthPerformanceTest.php',
     'PerformanceFixesTest.php',
     'AccessibilitySmokeTest.php',
+    'SecurityFixesTest.php',
 ];
 
 $failed = 0;

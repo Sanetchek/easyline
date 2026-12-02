@@ -29,28 +29,28 @@ $image_below_description_big_url = is_array( $image_below_big_src ) ? $image_bel
           <section class="breadcrumbs">
                 <ul class="list-unstyled breadcrumbs__list" itemscope="" itemtype="http://schema.org/BreadcrumbList">
                   <li class="breadcrumbs__item" itemprop="itemListElement" itemscope="" itemtype="http://schema.org/ListItem">
-                    <a href="<?php echo home_url(); ?>" class="breadcrumbs__link" itemscope="" itemtype="http://schema.org/Thing" itemprop="item">
-                      <span class="breadcrumbs__name" itemprop="name"><?php $home_title = get_the_title( get_option('page_on_front') ); echo $home_title; ?></span>
+                    <a href="<?php echo esc_url( home_url() ); ?>" class="breadcrumbs__link" itemscope="" itemtype="http://schema.org/Thing" itemprop="item">
+                      <span class="breadcrumbs__name" itemprop="name"><?php $home_title = get_the_title( get_option('page_on_front') ); echo esc_html( $home_title ); ?></span>
                     </a> >
                   </li>
                   <li class="breadcrumbs__item" itemprop="itemListElement" itemscope="" itemtype="http://schema.org/ListItem">
-                    <a href="<?php echo get_the_permalink(42); ?>" class="breadcrumbs__link" itemscope="" itemtype="http://schema.org/Thing" itemprop="item">
-                      <span class="breadcrumbs__name" itemprop="name"><?php echo get_the_title(42); ?></span>
+                    <a href="<?php echo esc_url( get_the_permalink(42) ); ?>" class="breadcrumbs__link" itemscope="" itemtype="http://schema.org/Thing" itemprop="item">
+                      <span class="breadcrumbs__name" itemprop="name"><?php echo esc_html( get_the_title(42) ); ?></span>
                     </a> >
                   </li>
                   <li class="breadcrumbs__item" itemprop="itemListElement" itemscope="" itemtype="http://schema.org/ListItem">
-                    <a href="<?php echo get_term_link($cat_id[0]->term_id); ?>" class="breadcrumbs__link" itemscope="" itemtype="http://schema.org/Thing" itemprop="item">
-                      <span class="breadcrumbs__name" itemprop="name"><?php echo $cat_id[0]->name; ?></span>
+                    <a href="<?php echo esc_url( get_term_link($cat_id[0]->term_id) ); ?>" class="breadcrumbs__link" itemscope="" itemtype="http://schema.org/Thing" itemprop="item">
+                      <span class="breadcrumbs__name" itemprop="name"><?php echo esc_html( $cat_id[0]->name ); ?></span>
                     </a> >
                   </li>
                   <li class="current breadcrumbs__item">
-                    <span><?php echo the_title(); ?></span>
+                    <span><?php the_title(); ?></span>
                   </li>
                 </ul><!-- .breadcrumbs -->
           </section>
           <div class="content">
             <div class="content-top">
-              <h1 class="title-big"><?php echo get_the_title($post->ID); ?></h1>
+              <h1 class="title-big"><?php echo esc_html( get_the_title($post->ID) ); ?></h1>
               <div class="row content-product">
                 <div class="col-md-5 col-sm-12">
                   <div class="product-slider-one">
@@ -122,14 +122,14 @@ $image_below_description_big_url = is_array( $image_below_big_src ) ? $image_bel
                         $product = wc_get_product();
                         $product_attr = $product->get_attribute('pa_נפח');
                         if ($product_attr) { ?>
-                          <div class="kg"><?php echo $product_attr; ?></div>
+                          <div class="kg"><?php echo esc_html( $product_attr ); ?></div>
                         <?php } ?>
 
                         <?php if ($product->is_on_sale()) : ?>
-                          <div class="price"><del><?php echo $product->get_regular_price(); ?> ₪</del></div>
-                          <span class="price"><?php echo $product->get_sale_price(); ?> ₪</span>
+                          <div class="price"><del><?php echo esc_html( $product->get_regular_price() ); ?> ₪</del></div>
+                          <span class="price"><?php echo esc_html( $product->get_sale_price() ); ?> ₪</span>
                         <?php else : ?>
-                          <div class="price"><?php echo $product->get_regular_price(); ?> ₪</div>
+                          <div class="price"><?php echo esc_html( $product->get_regular_price() ); ?> ₪</div>
                         <?php endif; ?>
 
                         <?php show_add_to_cart_form($post->ID, $product->is_in_stock()); ?>
@@ -138,9 +138,9 @@ $image_below_description_big_url = is_array( $image_below_big_src ) ? $image_bel
                           <div class="two-button">
                             <a href="<?php echo esc_url(add_query_arg('add_to_wishlist', $post->ID)) ?>"
                               rel="nofollow"
-                              data-product-id="<?php echo $post->ID; ?>"
-                              data-product-type="<?php echo $product_type; ?>"
-                              class="<?php echo $link_classes; ?>">
+                              data-product-id="<?php echo esc_attr( (string) $post->ID ); ?>"
+                              data-product-type="<?php echo esc_attr( $product_type ); ?>"
+                              class="<?php echo esc_attr( $link_classes ); ?>">
                                 <i class="fa fa-star" aria-hidden="true"></i>
                             </a>
                           </div>
@@ -150,12 +150,12 @@ $image_below_description_big_url = is_array( $image_below_big_src ) ? $image_bel
 
                       <?php if ($_product->get_sku()){ ?>
                       <div class="sku">
-                        <?php _e('מק"ט: ', 'easyline') ?> <?php echo $_product->get_sku(); ?>
+                        <?php _e('מק"ט: ', 'easyline') ?> <?php echo esc_html( $_product->get_sku() ); ?>
                       </div>
                     <?php } ?>
                       <div class="bottom-line">
                         <div class="shiping">
-                        <?php echo get_field("text",$post->ID); ?>
+                        <?php echo wp_kses_post( (string) get_field( 'text', $post->ID ) ); ?>
                         </div>
                         <div class="price red">
                           <?php
@@ -230,7 +230,7 @@ $image_below_description_big_url = is_array( $image_below_big_src ) ? $image_bel
                         ?>
                       </a>
                       <div class="button-wrap">
-                        <a href="<?php echo get_the_permalink( $related_product_id ); ?>" class="product-btn"><?php echo __('לפרטים>', 'easyline'); ?></a>
+                        <a href="<?php echo esc_url( get_the_permalink( $related_product_id ) ); ?>" class="product-btn"><?php echo esc_html__('לפרטים>', 'easyline'); ?></a>
 
                         <?php $show_wishlist_btn = false; ?>
                         <?php if ($show_wishlist_btn) : ?>

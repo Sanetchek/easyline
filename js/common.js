@@ -1,4 +1,36 @@
 jQuery(document).ready(function($){
+	var easylineFragmentSelectors = {
+		'#header-cart-count': true,
+		'#updated_header_mini_cart': true
+	};
+
+	function easylineIsSafeRedirectUrl(url) {
+		if (!url || typeof url !== 'string') {
+			return false;
+		}
+		if (url.charAt(0) === '/' && url.charAt(1) !== '/') {
+			return true;
+		}
+		try {
+			var parsed = new URL(url, window.location.origin);
+			return parsed.origin === window.location.origin;
+		} catch (e) {
+			return false;
+		}
+	}
+
+	function easylineApplyFragments(fragments) {
+		if (!fragments) {
+			return;
+		}
+		jQuery.each(fragments, function (key, value) {
+			if (!easylineFragmentSelectors[key]) {
+				return;
+			}
+			jQuery(key).replaceWith(value);
+		});
+	}
+
 	function equal_height(el) {
 		if (!el || !el.length) {
 			return;
@@ -61,7 +93,9 @@ jQuery(document).ready(function($){
 
 		$.post(wc_add_to_cart_params.ajax_url, data, function (response) {
 			if (response.error && response.product_url) {
-				window.location = response.product_url;
+				if (easylineIsSafeRedirectUrl(response.product_url)) {
+					window.location = response.product_url;
+				}
 				return;
 			}
 
@@ -194,9 +228,8 @@ jQuery(document).ready(function($){
 				name_user: {
 					required: true
 				},
-				email_user: {
-					required: true,
-					mail: true
+				phone_user: {
+					required: true
 				}
 			},
 			messages: {},
@@ -414,14 +447,6 @@ jQuery(document).ready(function($){
 	});
 
 	resize_func();
-	function easylineApplyFragments(fragments) {
-		if (!fragments) {
-			return;
-		}
-		jQuery.each(fragments, function (key, value) {
-			jQuery(key).replaceWith(value);
-		});
-	}
 
 	jQuery( "body" ).on("click",".ajax-update-cart button.plus, .ajax-update-cart button.minus, .ajax-update-cart a.plus, .ajax-update-cart a.minus",function(e){
 		e.preventDefault();
@@ -464,10 +489,9 @@ jQuery(document).ready(function($){
 		}, function (response) {
 			if (!response || !response.fragments) return;
 
-			// Replace fragments (cart count, mini cart, etc.)
-			jQuery.each(response.fragments, function (key, value) {
-				jQuery(key).replaceWith(value);
-			});
+			// Theme selectors always; WC cart-fragments script updates the rest.
+			easylineApplyFragments(response.fragments);
+			jQuery(document.body).trigger('added_to_cart', [response.fragments, response.cart_hash, $button]);
 
 			// Your custom popup
 			$.magnificPopup.open({
@@ -488,13 +512,23 @@ jQuery(document).ready(function($){
 		return false;
 	});
 	function add_wishlist(p_id) {
+		var productId = parseInt(p_id, 10);
+		if (!productId || productId < 1) {
+			return;
+		}
 		$.magnificPopup.open({
 			items: {
 			src: '#thanks_wishlist'
 		},
 			type : "inline"
 		});
-		$.get(location.href+'/?add_to_wishlist=' + p_id, function() {});
+		try {
+			var wishlistUrl = new URL(window.location.href);
+			wishlistUrl.searchParams.set('add_to_wishlist', String(productId));
+			$.get(wishlistUrl.toString(), function() {});
+		} catch (err) {
+			$.get(window.location.pathname + '?add_to_wishlist=' + encodeURIComponent(String(productId)), function() {});
+		}
 	}
 
 	function addToCart(p_id) {
@@ -507,6 +541,7 @@ jQuery(document).ready(function($){
 		}, function (response) {
 			if (response && response.fragments) {
 				easylineApplyFragments(response.fragments);
+				jQuery(document.body).trigger('added_to_cart', [response.fragments, response.cart_hash, null]);
 			}
 			$.magnificPopup.open({
 				items: { src: '#thanks' },

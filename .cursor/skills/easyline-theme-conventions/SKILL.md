@@ -35,6 +35,7 @@ disable-model-invocation: true
 ## Security and portability
 
 - Do **not** commit API keys, secrets, or passwords. Use options, `wp-config.php` constants, or filters; Google Maps and similar keys must not be hardcoded in tracked files.
+- Google Maps: set the key in **Settings → EasyLine Settings** (`easyline_google_maps_api_key` option). Optional fallback: `EASYLINE_GOOGLE_MAPS_API_KEY` in `wp-config.php` (see `.env.example`). Always resolve via `easyline_get_google_maps_api_key()`. Restrict the key by HTTP referrer in Google Cloud Console.
 - Hardcoded page IDs (e.g. `get_page_id_med_products()`) are fragile across environments—prefer ACF options or a configurable setting when touching that code.
 
 ## Quality commands (theme root)

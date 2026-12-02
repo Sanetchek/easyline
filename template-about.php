@@ -21,8 +21,8 @@
               <section class="breadcrumbs">
                   <ul class="list-unstyled breadcrumbs__list" itemscope="" itemtype="http://schema.org/BreadcrumbList">
                     <li class="breadcrumbs__item" itemprop="itemListElement" itemscope="" itemtype="http://schema.org/ListItem">
-                      <a href="<?php echo home_url(); ?>" class="breadcrumbs__link" itemscope="" itemtype="http://schema.org/Thing" itemprop="item">
-                        <span class="breadcrumbs__name" itemprop="name"><?php echo get_the_title(2); ?></span>
+                      <a href="<?php echo esc_url( home_url() ); ?>" class="breadcrumbs__link" itemscope="" itemtype="http://schema.org/Thing" itemprop="item">
+                        <span class="breadcrumbs__name" itemprop="name"><?php echo esc_html( get_the_title(2) ); ?></span>
                       </a>
                       &gt;
                     </li>

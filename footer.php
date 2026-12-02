@@ -15,8 +15,8 @@
                       placeholder="<?php echo esc_attr__( 'שם מלא (שדה חובה)', 'easyline' ); ?>" required autocomplete="name" />
                   </div>
                   <div class="input-wrap">
-                    <label class="screen-reader-text" for="mail_user"><?php esc_html_e( 'Phone (required)', 'easyline' ); ?></label>
-                    <input type="text" name="mail_user" id="mail_user" inputmode="tel" autocomplete="tel"
+                    <label class="screen-reader-text" for="phone_user"><?php esc_html_e( 'Phone (required)', 'easyline' ); ?></label>
+                    <input type="text" name="phone_user" id="phone_user" inputmode="tel" autocomplete="tel"
                       placeholder="<?php echo esc_attr__( 'טלפון (שדה חובה)', 'easyline' ); ?>" required />
                   </div>
                   <div class="input-wrap">

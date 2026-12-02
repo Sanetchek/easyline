@@ -1,4 +1,7 @@
 <?php
+if (!defined('ABSPATH')) {
+	exit;
+}
 
 /**
  * Whether the request already has a WooCommerce cart/session cookie.
@@ -187,9 +190,9 @@ function zakaz() {
 	}
 
 	$name  = isset($_POST['name_user']) ? sanitize_text_field(wp_unslash($_POST['name_user'])) : '';
-	$email = isset($_POST['mail_user']) ? sanitize_email(wp_unslash($_POST['mail_user'])) : '';
+	$phone = isset($_POST['phone_user']) ? sanitize_text_field(wp_unslash($_POST['phone_user'])) : '';
 
-	if ($name === '') {
+	if ($name === '' || $phone === '') {
 		wp_send_json_error(array('message' => 'invalid_params'), 400);
 	}
 
@@ -200,16 +203,11 @@ function zakaz() {
 		'Content-Type: text/html; charset=UTF-8',
 		'From: EasyLine <contact@easyline.co.il>',
 	);
-	if ($email !== '' && is_email($email)) {
-		$headers[] = 'Reply-To: ' . $email;
-	}
 
 	$msg  = '<html><body style="font-family:Arial,sans-serif;">';
 	$msg .= '<h2 style="font-weight:bold;border-bottom:1px dotted #ccc;">' . esc_html($subject) . '</h2>';
 	$msg .= '<p><strong>Name: </strong> ' . esc_html($name) . '</p>';
-	if ($email !== '') {
-		$msg .= '<p><strong>Email: </strong> ' . esc_html($email) . '</p>';
-	}
+	$msg .= '<p><strong>Phone: </strong> ' . esc_html($phone) . '</p>';
 	$msg .= '</body></html>';
 
 	$sent = wp_mail($sendto, $subject, $msg, $headers);
