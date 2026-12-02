@@ -4,7 +4,7 @@
  */
 get_header();
 ?>
-<main class="content-page">
+<main id="main" class="content-page" tabindex="-1">
 	<div class="container">
 		<div class="row">
 	  <?php get_sidebar(); ?>
@@ -81,7 +81,7 @@ get_header();
 								wp_reset_postdata();
 
 								if ($recipes_query->max_num_pages > 1) {
-									echo '<nav class="pagination">';
+									echo '<nav class="pagination" aria-label="' . esc_attr__( 'Recipes pagination', 'easyline' ) . '">';
 									echo wp_kses_post(
 										paginate_links(
 											array(
@@ -97,7 +97,7 @@ get_header();
 							?>
 						</div>
 						<div class="image-big">
-							<img src="<?php echo get_template_directory_uri(); ?>/img/shop.png" alt="shop" />
+							<img src="<?php echo get_template_directory_uri(); ?>/img/shop.png" alt="<?php echo esc_attr__( 'Shop', 'easyline' ); ?>" />
 						</div>
 					</div>
 				</div>

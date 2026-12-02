@@ -29,7 +29,7 @@ $products_query = new WP_Query(
 	)
 );
 ?>
-<main class="content-page">
+<main id="main" class="content-page" tabindex="-1">
 	<div class="container">
 		<div class="row">
 		  <?php get_sidebar(); ?>

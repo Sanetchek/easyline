@@ -66,30 +66,32 @@ function show_add_to_cart_form($product_id, $is_product_instock, $show_quantity 
               data-product_sku="<?php echo esc_attr($product->get_sku()); ?>"
               data-quantity="1"
               <?php echo !$is_product_instock ? 'disabled' : ''; ?>>
-        <?php _e('הוסף לסל ', 'easyline'); ?>
-        <img src="<?php echo get_template_directory_uri(); ?>/img/cart-green.png" alt="cart">
+        <?php esc_html_e( 'הוסף לסל ', 'easyline' ); ?>
+        <img src="<?php echo esc_url( get_template_directory_uri() ); ?>/img/cart-green.png" alt="" aria-hidden="true">
       </button>
     </div>
 
     <?php if ($show_quantity) : ?>
       <div class="quantity">
-        <a href="javascript:void(0);" class="plus">
-          <img src="<?php echo get_template_directory_uri(); ?>/img/plus.png" alt="plus" />
-        </a>
+        <label class="screen-reader-text" for="qty-<?php echo esc_attr( (string) $product_id ); ?>"><?php esc_html_e( 'Quantity', 'easyline' ); ?></label>
+        <button type="button" class="plus" aria-label="<?php echo esc_attr__( 'Increase quantity', 'easyline' ); ?>">
+          <img src="<?php echo esc_url( get_template_directory_uri() ); ?>/img/plus.png" alt="" />
+        </button>
 
         <input type="number"
+               id="qty-<?php echo esc_attr( (string) $product_id ); ?>"
                class="input-text qty text"
                step="1" min="1"
                name="quantity"
                value="1"
-               title="Qty"
+               title="<?php echo esc_attr__( 'Qty', 'easyline' ); ?>"
                size="4"
                pattern="[0-9]*"
                inputmode="numeric">
 
-        <a href="javascript:void(0);" class="minus">
-          <img src="<?php echo get_template_directory_uri(); ?>/img/minus.png" alt="minus" />
-        </a>
+        <button type="button" class="minus" aria-label="<?php echo esc_attr__( 'Decrease quantity', 'easyline' ); ?>">
+          <img src="<?php echo esc_url( get_template_directory_uri() ); ?>/img/minus.png" alt="" />
+        </button>
       </div>
     <?php else : ?>
       <input type="hidden" name="quantity" value="1">
@@ -105,11 +107,11 @@ function show_add_to_cart_form($product_id, $is_product_instock, $show_quantity 
  * @return void
  */
 function show_phone_number() {
-  $phone = get_field('phone', 'options');
-  $href = 'tel:' . str_replace("-", "", $phone);
+  $phone = (string) get_field( 'phone', 'options' );
+  $href  = 'tel:' . str_replace( '-', '', $phone );
   echo '<div class="phone">';
-  echo '<span>' . __('טל. ', 'easyline') . '</span>';
-  echo '<a href="' . $href . '">' . $phone . '</a>';
+  echo '<span>' . esc_html__( 'טל. ', 'easyline' ) . '</span>';
+  echo '<a href="' . esc_url( $href ) . '">' . esc_html( $phone ) . '</a>';
   echo '</div>';
 }
 
@@ -123,13 +125,19 @@ function show_phone_number() {
  */
 function easyline_header_toggle_menu() {
   ?>
-  <div class="toggle_mnu visible-xs-inline-block visible-sm-inline-block">
-    <span class="sandwich">
+  <button
+    type="button"
+    class="toggle_mnu visible-xs-inline-block visible-sm-inline-block"
+    aria-expanded="false"
+    aria-controls="primary-menu"
+  >
+    <span class="screen-reader-text"><?php esc_html_e( 'Toggle menu', 'easyline' ); ?></span>
+    <span class="sandwich" aria-hidden="true">
       <span class="sw-topper"></span>
       <span class="sw-bottom"></span>
       <span class="sw-footer"></span>
     </span>
-  </div>
+  </button>
   <?php
 }
 

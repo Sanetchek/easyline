@@ -1,11 +1,18 @@
 jQuery(document).ready(function($){
 	function equal_height(el) {
-	  var height_bregin = 0;
-	  el.each(function () {
-			if ($(this).height() > height_bregin) {
-				height_bregin = $(this).height();
+		if (!el || !el.length) {
+			return;
+		}
+		// Reset first so resize/re-run does not measure previously forced heights.
+		el.css("height", "auto");
+		var maxHeight = 0;
+		el.each(function () {
+			var h = $(this).outerHeight();
+			if (h > maxHeight) {
+				maxHeight = h;
 			}
-	  }).height(height_bregin);
+		});
+		el.height(maxHeight);
 	}
 	function resize_func(){
 	  if($(window).width()>991){
@@ -19,9 +26,13 @@ jQuery(document).ready(function($){
 			$(".logo > a:not(.btn-cart)").before($(".header .phone"));
 	  }
 	  if($(window).width()>767){
-			equal_height($(".shop .content .products:not(.blog-cat-archive) .product-item-shop__desc"));
+			// Keep card shells equal; do not stretch __desc (that created a huge gap above the CTA).
+			$(".shop .content .products:not(.blog-cat-archive) .product-item-shop__desc").css("height", "auto");
 			equal_height($(".category .content .products .product-item-image .title"));
 			equal_height($(".category .content .products .product-item-image").not(".blog-cat-archive .product-item-image"));
+	  } else {
+			$(".shop .content .products:not(.blog-cat-archive) .product-item-shop__desc").css("height", "auto");
+			$(".category .content .products .product-item-image").not(".blog-cat-archive .product-item-image").css("height", "auto");
 	  }
 	  if($(window).width() < 480){
 			$(".language").after($(".btn-cart"));
@@ -31,13 +42,7 @@ jQuery(document).ready(function($){
 	  resize_func();
 	});
 
-	$('img').each((i, item) => {
-		const isAlt = $(item).attr('alt')
-
-		if (!isAlt) {
-			$(item).attr('alt', 'image')
-		}
-	})
+	var prefersReducedMotion = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
 	$('form.add-to-cart-wrap').on('submit', function (e) {
 		e.preventDefault();
@@ -111,9 +116,30 @@ jQuery(document).ready(function($){
 
 
 
-	$(".toggle_mnu .sandwich").bind("click",function(){
-		$(this).toggleClass("active");
-		$(".content-page .right-menu > ul").slideToggle();
+	$(".toggle_mnu").on("click", function () {
+		var $btn = $(this);
+		var $sandwich = $btn.find(".sandwich");
+		var isExpanded = $btn.attr("aria-expanded") === "true";
+		var nextExpanded = !isExpanded;
+		$btn.attr("aria-expanded", nextExpanded ? "true" : "false");
+		$sandwich.toggleClass("active", nextExpanded);
+		var $menu = $("#primary-menu");
+		if (prefersReducedMotion) {
+			$menu.toggle(nextExpanded);
+		} else {
+			$menu.stop(true, true).slideToggle(200);
+		}
+	});
+
+	$(".header .top-line .cart").on("focusin", function () {
+		$(this).addClass("is-open");
+	}).on("focusout", function (e) {
+		var $cart = $(this);
+		setTimeout(function () {
+			if (!$cart.find(":focus").length) {
+				$cart.removeClass("is-open");
+			}
+		}, 0);
 	});
 	$(".popup").magnificPopup({
 		type : "image",
@@ -129,7 +155,7 @@ jQuery(document).ready(function($){
 	$(".product_img").magnificPopup({
 		type : "image"
 	});
-	$(".zoom").click(function(){
+	$(".zoom").on("click", function(){
 		var src = $("#popup_img").attr("src");
 		var src1 = $("#popup_img1").attr("src");
 		$.magnificPopup.open({
@@ -227,7 +253,7 @@ jQuery(document).ready(function($){
 		rtl: rtl,
 		arrows: false,
 		focusOnSelect: false,
-		autoplay: true,
+		autoplay: !prefersReducedMotion,
 		autoplaySpeed: 5000
 	});
 
@@ -276,50 +302,74 @@ jQuery(document).ready(function($){
 		dots: true,
 		rtl: rtl,
 		arrows: false,
-		autoplay: true,
+		autoplay: !prefersReducedMotion,
 		autoplaySpeed: 5000,
-		pauseOnFocus: false,
-		pauseOnHover: false
+		pauseOnFocus: true,
+		pauseOnHover: true
 	});
 	$('.slider').on('afterChange', function(event, slick, currentSlide, nextSlide){
 		$(".slider-image").height($(".content-page .slider-wrap .slider").height());
 	});
 
-	// #region Accessibility
-	$('.slick-track').each((i, item) => {
-		$(item).attr({
-			'aria-label': `Slick track-${i}`,
-			'tabindex': '0'
-		});
+	function easylineSanitizeSlickA11y($root) {
+		$root.find('.slick-track').removeAttr('role tabindex aria-label');
+		$root.find('.slick-slide').removeAttr('role');
+	}
+	$('.slick-initialized').each(function () {
+		easylineSanitizeSlickA11y($(this));
 	});
-	$('.slick-dots').each((i, item) => {
-		$(item).attr({
-				'role': 'tablist',
-		});
+	$(document).on('init reInit setPosition afterChange', '.slick-slider', function () {
+		easylineSanitizeSlickA11y($(this));
 	});
-	$('.slick-slide').each((i, item) => {
-		$(item).attr({
-				'role': 'option',
-		});
-	});
-	// #endregion
 
 	// menu
 	$(".right-menu .menu-item-has-children > a").each(function () {
-		if (!$(this).next().hasClass("submenu-toggle")) {
-			$(this).after("<span class='submenu-toggle' aria-expanded='false'>^</span>");
+		var $link = $(this);
+		var $li = $link.parent();
+		if ($li.children(".menu-item-toggle-wrap").length || $link.next().hasClass("submenu-toggle")) {
+			return;
 		}
+		var rawId = $li.attr("id") || ("sm-" + Math.random().toString(36).slice(2, 9));
+		var submenuId = String(rawId).replace(/[^a-zA-Z0-9_-]/g, "");
+		if (!submenuId) {
+			submenuId = "submenu-toggle-target";
+		}
+		if (submenuId.indexOf("submenu-") !== 0 && submenuId.indexOf("menu-item-") !== 0) {
+			submenuId = "submenu-" + submenuId;
+		}
+		var $submenu = $li.children("ul").first();
+		if ($submenu.length && !$submenu.attr("id")) {
+			$submenu.attr("id", submenuId);
+		} else if ($submenu.attr("id")) {
+			submenuId = String($submenu.attr("id")).replace(/[^a-zA-Z0-9_-]/g, "");
+		}
+		var $toggleBtn = $("<button/>", {
+			type: "button",
+			"class": "submenu-toggle",
+			"aria-expanded": "false",
+			"aria-controls": submenuId,
+			html: "<span aria-hidden='true'>^</span><span class='screen-reader-text'>Toggle submenu</span>"
+		});
+		var $wrap = $("<span/>", { "class": "menu-item-toggle-wrap" });
+		$link.before($wrap);
+		$wrap.append($link);
+		$wrap.append($toggleBtn);
 	});
-	$("body").on("click", ".right-menu .menu-item-has-children > .submenu-toggle", function (e) {
+	$("body").on("click", ".right-menu .menu-item-has-children .submenu-toggle", function (e) {
 		e.preventDefault();
 		var $toggle = $(this);
-		var $submenu = $toggle.parent().children("ul").first();
-		$submenu.slideToggle();
-		$toggle.attr("aria-expanded", $toggle.attr("aria-expanded") === "true" ? "false" : "true");
+		var $submenu = $toggle.closest(".menu-item-has-children").children("ul").first();
+		var isExpanded = $toggle.attr("aria-expanded") === "true";
+		$toggle.attr("aria-expanded", isExpanded ? "false" : "true");
+		if (prefersReducedMotion) {
+			$submenu.toggle(!isExpanded);
+		} else {
+			$submenu.stop(true, true).slideToggle(200);
+		}
 	});
 	$(".right-menu .menu-item-has-children.current-menu-item, .right-menu .menu-item-has-children.current-menu-parent, .right-menu .menu-item-has-children.current-menu-ancestor").each(function () {
 		$(this).children("ul").show();
-		$(this).children(".submenu-toggle").attr("aria-expanded", "true");
+		$(this).find(".submenu-toggle").attr("aria-expanded", "true");
 	});
 	$(".slider-image").height($(".content-page .slider-wrap .slider").height());
 	$(".menu-wrap-top li").each(function(){
@@ -373,7 +423,7 @@ jQuery(document).ready(function($){
 		});
 	}
 
-	jQuery( "body" ).on("click",".ajax-update-cart a",function(e){
+	jQuery( "body" ).on("click",".ajax-update-cart button.plus, .ajax-update-cart button.minus, .ajax-update-cart a.plus, .ajax-update-cart a.minus",function(e){
 		e.preventDefault();
 		var count = $(this).parent().find("input");
 		var new_count = +count.val();
@@ -467,16 +517,13 @@ jQuery(document).ready(function($){
 	// $(".header .top-line .main-menu ul .sub > a").click(function (e) {
 	//   e.preventDefault();
 	// });
-	$(".quantity .plus").click(function () {
-		var count = $(this).parent().find("input");
-		var new_count = +count.val() + 1;
-		count.val(new_count);
-	});
-	$(".quantity .minus").click(function () {
-		var count = $(this).parent().find("input");
-		if (count.val() > 1) {
-			var new_count = +count.val() - 1;
-			count.val(new_count);
+	$("body").on("click", ".quantity .plus, .quantity .minus", function (e) {
+		e.preventDefault();
+		var count = $(this).parent().find("input.qty, input[type='number']").first();
+		if ($(this).hasClass("plus") || $(this).hasClass("plus-one")) {
+			count.val(+count.val() + 1);
+		} else if (count.val() > 1) {
+			count.val(+count.val() - 1);
 		}
 	});
 	$("body .mfp-close-btn-in .mfp-image-holder figure img").click(function(){

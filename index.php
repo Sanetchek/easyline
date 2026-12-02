@@ -1,5 +1,5 @@
 <?php get_header(); ?>
-<main class="content-page">
+<main id="main" class="content-page" tabindex="-1">
 	<div class="container">
 		<div class="row">
 			<?php get_sidebar(); ?>

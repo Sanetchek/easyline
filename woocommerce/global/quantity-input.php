@@ -32,9 +32,9 @@ if ( $max_value && $min_value === $max_value ) {
 	?>
 	<div class="quantity">
 		<label class="screen-reader-text" for="<?php echo esc_attr( $input_id ); ?>"><?php esc_html_e( 'Quantity', 'woocommerce' ); ?></label>
-		<a href="javascript:void(0);" class="plus-one">
-			<img src="<?php echo get_template_directory_uri(); ?>/img/plus.png" alt="plus" />
-		</a>
+		<button type="button" class="plus plus-one" aria-label="<?php echo esc_attr__( 'Increase quantity', 'easyline' ); ?>">
+			<img src="<?php echo esc_url( get_template_directory_uri() ); ?>/img/plus.png" alt="" />
+		</button>
 		<input
 			type="number"
 			id="<?php echo esc_attr( $input_id ); ?>"
@@ -48,10 +48,10 @@ if ( $max_value && $min_value === $max_value ) {
 			size="4"
 			pattern="<?php echo esc_attr( $pattern ); ?>"
 			inputmode="<?php echo esc_attr( $inputmode ); ?>"
-			aria-labelledby="<?php echo esc_attr( $labelledby ); ?>" />
-			<a href="javascript:void(0);" class="minus-one">
-				<img src="<?php echo get_template_directory_uri(); ?>/img/minus.png" alt="minus" />
-			</a>
+			<?php echo $labelledby !== '' ? 'aria-label="' . esc_attr( $labelledby ) . '"' : ''; ?> />
+			<button type="button" class="minus minus-one" aria-label="<?php echo esc_attr__( 'Decrease quantity', 'easyline' ); ?>">
+				<img src="<?php echo esc_url( get_template_directory_uri() ); ?>/img/minus.png" alt="" />
+			</button>
 	</div>
 
 	<?php

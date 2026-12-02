@@ -6,7 +6,7 @@
 get_header();
 ?>
 
-<main class="content-page">
+<main id="main" class="content-page" tabindex="-1">
 	<div class="container">
 		<div class="row">
 
@@ -61,7 +61,7 @@ get_header();
 										 <?php $thumbnail_id = get_term_meta( $cat->term_id, 'thumbnail_id', true );
 
 										 $image = wp_get_attachment_url( $thumbnail_id );  ?>
-											<a href="<?php echo get_category_link($cat->term_id); ?>" class="image-link"><img src="<?php echo $image; ?>" class="image" alt="image" /></a>
+											<a href="<?php echo esc_url( get_category_link( $cat->term_id ) ); ?>" class="image-link"><img src="<?php echo esc_url( $image ); ?>" class="image" alt="<?php echo esc_attr( $cat->name ); ?>" /></a>
 											<div class="product-item-shop__more-wrap">
 												<a href="<?php echo get_category_link($cat->term_id); ?>" class="more"><?php echo __('לפרטים נוספים>', 'easyline'); ?></a>
 											</div>
@@ -73,7 +73,7 @@ get_header();
 							?>
 						</div>
 						<div class="image-big">
-							<img src="<?php echo get_template_directory_uri(); ?>/img/shop.png" alt="shop" />
+							<img src="<?php echo get_template_directory_uri(); ?>/img/shop.png" alt="<?php echo esc_attr__( 'Shop', 'easyline' ); ?>" />
 						</div>
 					</div>
 				</div>

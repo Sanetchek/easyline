@@ -4,7 +4,7 @@
  */
  get_header();
  ?>
- <main class="content-page">
+ <main id="main" class="content-page" tabindex="-1">
    <div class="container">
      <div class="row">
       <?php get_sidebar(); ?>
@@ -53,17 +53,32 @@
              <h1><?php the_title(); ?></h1>
               <div class="faq">
                 <div class="faq-list">
-                  <?php foreach ($faq as $key => $faq_value) { ?>
+                  <?php foreach ($faq as $key => $faq_value) {
+                    $panel_id  = 'faq-panel-' . (int) $key;
+                    $button_id = 'faq-btn-' . (int) $key;
+                    ?>
                   <div class="faq-list-item">
-                    <a href="javascript:void(0);" class="faq-list-item__title">
-                      <span class="slide-icon">
+                    <button
+                      type="button"
+                      class="faq-list-item__title"
+                      id="<?php echo esc_attr( $button_id ); ?>"
+                      aria-expanded="false"
+                      aria-controls="<?php echo esc_attr( $panel_id ); ?>"
+                    >
+                      <span class="slide-icon" aria-hidden="true">
                         <span class="">+</span>
                         <span class="hide">-</span>
                       </span>
-                      <?php echo $faq_value["faq_new_title"]; ?>
-                    </a>
-                    <div class="faq-list-item__content">
-                      <?php echo $faq_value["faq_new_content"]; ?>
+                      <?php echo esc_html( $faq_value['faq_new_title'] ); ?>
+                    </button>
+                    <div
+                      id="<?php echo esc_attr( $panel_id ); ?>"
+                      class="faq-list-item__content"
+                      hidden
+                      role="region"
+                      aria-labelledby="<?php echo esc_attr( $button_id ); ?>"
+                    >
+                      <?php echo wp_kses_post( $faq_value['faq_new_content'] ); ?>
                     </div>
                   </div>
                   <?php } ?>
@@ -75,7 +90,7 @@
           $image_url = $resolve_acf_image_url($image);
           if($image_url){ ?>
            <div>
-           <img src="<?php echo esc_url($image_url); ?>" alt="products" />
+           <img src="<?php echo esc_url($image_url); ?>" alt="<?php echo esc_attr( get_the_title() ); ?>" />
            </div>
           <?php } ?>
          </div>

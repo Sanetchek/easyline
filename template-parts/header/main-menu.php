@@ -1,4 +1,4 @@
-<nav class="main-menu" aria-label="<?= _e('Main Menu', 'easyline') ?>">
+<nav class="main-menu" aria-label="<?php echo esc_attr__( 'Main Menu', 'easyline' ); ?>">
   <ul>
     <?php if (is_user_logged_in()) : ?>
       <li class="sub">
@@ -8,7 +8,7 @@
       </li>
     <?php else : ?>
       <li>
-        <a href="<?php echo get_permalink( get_option('woocommerce_myaccount_page_id') ); ?>"><?php _e('התחברות ', 'easyline') ?></a>
+        <a href="<?php echo esc_url( get_permalink( get_option( 'woocommerce_myaccount_page_id' ) ) ); ?>"><?php esc_html_e( 'התחברות ', 'easyline' ); ?></a>
       </li>
     <?php endif; ?>
 

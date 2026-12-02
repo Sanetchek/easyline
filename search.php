@@ -1,6 +1,6 @@
 <?php
 get_header(); ?>
-<main class="content-page">
+<main id="main" class="content-page" tabindex="-1">
 	<div class="container">
 		<div class="row">
 		  <?php get_sidebar(); ?>
@@ -17,7 +17,7 @@ get_header(); ?>
 								<?php $search_excerpt = easyline_get_post_list_excerpt_plain(get_the_ID()); ?>
 								<div class="post">
 									 <div class="search">
-									 <h3><a href="<?php  the_permalink() ?>"><?php the_title(); ?></a></h3>
+									 <h2><a href="<?php echo esc_url( get_permalink() ); ?>"><?php the_title(); ?></a></h2>
 									 <?php if ($search_excerpt !== '') : ?>
 									 <p><?php echo esc_html($search_excerpt); ?></p>
 									 <?php endif; ?>

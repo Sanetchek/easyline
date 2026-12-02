@@ -49,7 +49,7 @@ if ($med_categories && !is_wp_error($med_categories)) {
 }
 
 ?>
-<main class="content-page med-product">
+<main id="main" class="content-page med-product" tabindex="-1">
 	<div class="container">
 		<div class="row">
 			<?php get_sidebar(); ?>
@@ -111,7 +111,7 @@ if ($med_categories && !is_wp_error($med_categories)) {
 							?>
 							<div class="content-top">
 								<div class="title-with-image">
-									<h1 class="title"><?php _e('איזיליין בקופות החולים', 'easyline'); ?></h1>
+									<p class="title"><?php esc_html_e( 'איזיליין בקופות החולים', 'easyline' ); ?></p>
 									<?php
 									if ($category_image_id) {
 										echo '<div class="med-category-image">';

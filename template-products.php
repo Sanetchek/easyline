@@ -6,7 +6,7 @@
  get_header();
  ?>
 
-<main class="content-page">
+<main id="main" class="content-page" tabindex="-1">
     <div class="container">
         <div class="row">
             <?php get_sidebar(); ?>
@@ -47,18 +47,18 @@
                                     </div>
 
                                     <div class="col-md-12">
-                                        <a class="popup" href="<?php echo $image['url']; ?>">
-                                            <img id="popup_img1" src="<?php echo $image['url']; ?>" alt="products" />
+                                        <a class="popup" href="<?php echo esc_url( $image['url'] ); ?>">
+                                            <img id="popup_img1" src="<?php echo esc_url( $image['url'] ); ?>" alt="<?php echo esc_attr( get_the_title() ); ?>" />
                                         </a>
 
-                                        <div class="zoom">
-                                            <span class="zoom__text"><?php echo get_field("zoom_text", $post->ID); ?></span>
+                                        <button type="button" class="zoom" aria-label="<?php echo esc_attr__( 'Zoom product image', 'easyline' ); ?>">
+                                            <span class="zoom__text"><?php echo esc_html( (string) get_field( 'zoom_text', $post->ID ) ); ?></span>
                                             <?php $zoom_search = get_field("zoom_search", $post->ID);
 
                                             if($zoom_search){ ?>
-                                              <img class="zoom__search" src="<?php echo $zoom_search['url']; ?>" alt="search" />
+                                              <img class="zoom__search" src="<?php echo esc_url( $zoom_search['url'] ); ?>" alt="" aria-hidden="true" />
                                             <?php } ?>
-                                        </div>
+                                        </button>
                                     </div>
                                 </div>
                             </div>
@@ -68,8 +68,8 @@
                         <div class="table">
                             <?php $color_table_image = get_field("color_table_image",$post->ID);
                           if($color_table_image){ ?>
-                            <a class="popup" href="<?php echo $color_table_image['url']; ?>">
-                                <img id="popup_img" src="<?php echo $color_table_image['url']; ?>" alt="products" />
+                            <a class="popup" href="<?php echo esc_url( $color_table_image['url'] ); ?>">
+                                <img id="popup_img" src="<?php echo esc_url( $color_table_image['url'] ); ?>" alt="<?php echo esc_attr__( 'Product nutrition table', 'easyline' ); ?>" />
                             </a>
                             <?php } ?>
                         </div>

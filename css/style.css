@@ -59,14 +59,69 @@ a:hover {
     outline-width: 0;
 } */
 
+.screen-reader-text {
+    border: 0;
+    clip: rect(1px, 1px, 1px, 1px);
+    clip-path: inset(50%);
+    height: 1px;
+    margin: -1px;
+    overflow: hidden;
+    padding: 0;
+    position: absolute;
+    width: 1px;
+    word-wrap: normal !important;
+}
+
+.screen-reader-text:focus,
+.skip-link:focus {
+    background-color: #000;
+    clip: auto !important;
+    clip-path: none;
+    color: #fff;
+    display: block;
+    font-size: 1em;
+    font-weight: 700;
+    height: auto;
+    left: 5px;
+    line-height: normal;
+    padding: 0.75rem 1.25rem;
+    text-decoration: none;
+    top: 5px;
+    width: auto;
+    z-index: 100000;
+}
+
+.skip-link {
+    left: -9999px;
+    position: absolute;
+    top: 0;
+    z-index: 100000;
+}
+
 button:focus,
 input:focus,
 select:focus,
 textarea:focus,
 li[role="tab"]:focus,
 a:focus {
-    box-shadow: 0 0 0 3px rgba(0, 0, 255, 0.5);
-    outline: none;
+    box-shadow: 0 0 0 3px rgba(0, 95, 204, 0.55);
+    outline: 2px solid transparent;
+}
+
+button:focus-visible,
+input:focus-visible,
+select:focus-visible,
+textarea:focus-visible,
+li[role="tab"]:focus-visible,
+a:focus-visible,
+.toggle_mnu button:focus-visible,
+.submenu-toggle:focus-visible,
+.faq-list-item__title:focus-visible,
+.quantity button:focus-visible,
+.zoom:focus-visible {
+    box-shadow: 0 0 0 3px rgba(0, 95, 204, 0.55);
+    outline: 2px solid #005fcc;
+    outline-offset: 2px;
 }
 
 abbr[title] {
@@ -488,6 +543,13 @@ body .mfp-close-btn-in .mfp-image-holder figure img.active {
     color: #234e32;
     margin-bottom: 10px;
     cursor: pointer;
+    display: block;
+    width: 100%;
+    text-align: inherit;
+    font: inherit;
+    background: transparent;
+    border: none;
+    padding: 0;
 }
 
 .faq-list-item__title img {
@@ -756,12 +818,18 @@ body .header .top-line .cart-header .btn-quantity {
     margin: 10px 0;
 }
 
-body .header .top-line .cart-header .btn-quantity>a {
+body .header .top-line .cart-header .btn-quantity>a,
+body .header .top-line .cart-header .btn-quantity>button {
     display: inline-block;
     margin-left: 4px;
+    padding: 0;
+    border: none;
+    background: transparent;
+    cursor: pointer;
 }
 
-.cart-header .btn-quantity>a:last-of-type {
+.cart-header .btn-quantity>a:last-of-type,
+.cart-header .btn-quantity>button:last-of-type {
     margin-right: 0;
 }
 
@@ -781,24 +849,25 @@ body .header .top-line .cart-header .btn-quantity>a {
 
 .toggle_mnu {
     position: relative;
-    width: 21px;
-    display: inline-block;
+    width: 44px;
+    min-height: 44px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
     z-index: 1;
     cursor: pointer;
     margin-right: 8px;
-    height: 18px;
+    height: auto;
+    padding: 0;
     border: none;
     background: transparent;
-    outline: none;
 }
 
 .toggle_mnu .sandwich {
     width: 21px;
     height: 18px;
-    position: absolute;
-    top: 0px;
-    bottom: 0;
-    left: 0;
+    position: relative;
+    display: block;
     z-index: 200;
 }
 
@@ -1102,7 +1171,8 @@ html[dir="rtl"] .header .top-line .main-menu>ul>li>a {
     flex-direction: row-reverse;
 }
 
-.header .top-line .searchform input[type="text"] {
+.header .top-line .searchform input[type="text"],
+.header .top-line .searchform input[type="search"] {
     width: 100%;
     height: 40px;
     background: transparent;
@@ -1110,9 +1180,20 @@ html[dir="rtl"] .header .top-line .main-menu>ul>li>a {
     padding: 0 10px;
     border: 0;
     border: 2px solid #d6eab4;
+    box-sizing: border-box;
+    min-width: 0;
+    direction: rtl;
+    text-align: right;
 }
 
-.header .top-line .searchform input[type="text"].active {
+.ltr .header .top-line .searchform input[type="text"],
+.ltr .header .top-line .searchform input[type="search"] {
+    direction: ltr;
+    text-align: left;
+}
+
+.header .top-line .searchform input[type="text"].active,
+.header .top-line .searchform input[type="search"].active {
     border-bottom-color: #396047;
 }
 
@@ -1456,11 +1537,16 @@ h1 {
     width: 27%;
 }
 
-.content-page .basket-right-content .list-item .btn-quantity a {
+.content-page .basket-right-content .list-item .btn-quantity a,
+.content-page .basket-right-content .list-item .btn-quantity button {
     display: inline-block;
     width: 49%;
     -webkit-transition: all .2s ease;
     transition: all .2s ease;
+    padding: 0;
+    border: none;
+    background: transparent;
+    cursor: pointer;
 }
 
 .content-page .basket-right-content .list-item .btn-quantity .plus {
@@ -1571,7 +1657,8 @@ h1 {
 }
 
 .footer .footer-top .question .input-wrap input[type="text"],
-.footer .footer-top .question .input-wrap input[type="email"] {
+.footer .footer-top .question .input-wrap input[type="email"],
+.footer .footer-top .question .input-wrap input[type="tel"] {
     background-color: rgba(255, 255, 255, 0.6);
     -webkit-border-radius: 10px;
     border-radius: 10px;
@@ -1581,10 +1668,21 @@ h1 {
     border: 1px solid transparent;
     -webkit-transition: all .2s ease;
     transition: all .2s ease;
+    box-sizing: border-box;
+    direction: rtl;
+    text-align: right;
+}
+
+.ltr .footer .footer-top .question .input-wrap input[type="text"],
+.ltr .footer .footer-top .question .input-wrap input[type="email"],
+.ltr .footer .footer-top .question .input-wrap input[type="tel"] {
+    direction: ltr;
+    text-align: left;
 }
 
 .footer .footer-top .question .input-wrap input[type="text"].err,
-.footer .footer-top .question .input-wrap input[type="email"].err {
+.footer .footer-top .question .input-wrap input[type="email"].err,
+.footer .footer-top .question .input-wrap input[type="tel"].err {
     border-color: crimson;
 }
 
@@ -2605,7 +2703,7 @@ body .mfp-figure::after {
 }
 
 .shop .content .products .product-item-shop .product-item-image > div:last-child {
-    order: 3;
+    order: 4;
     margin-top: auto;
 }
 
@@ -2956,6 +3054,12 @@ body.ltr .shop .content .products .product-item-shop__desc {
     padding-top: 15px;
     font-size: 20px;
     cursor: pointer;
+    display: inline-block;
+    background: transparent;
+    border: none;
+    font: inherit;
+    color: inherit;
+    text-align: inherit;
 }
 
 .zoom__text {
@@ -2994,6 +3098,22 @@ body.ltr .shop .content .products .product-item-shop__desc {
     color: #000000;
 }
 
+/* Match production: caret sits left of the border — `^ | text` — as an inline sibling. */
+.content-page .right-menu ul li.menu-item-has-children > .menu-item-toggle-wrap {
+    display: inline-block;
+    vertical-align: middle;
+    white-space: nowrap;
+    max-width: 100%;
+}
+
+.content-page .right-menu ul li.menu-item-has-children > .menu-item-toggle-wrap > a {
+    display: inline-block;
+    vertical-align: middle;
+    border-left: 1px solid grey;
+    padding-left: 5px;
+    white-space: nowrap;
+}
+
 .content-page .right-menu ul li.menu-item-has-children .submenu-toggle {
     margin-left: 10px;
     transform: rotate(180deg);
@@ -3001,15 +3121,41 @@ body.ltr .shop .content .products .product-item-shop__desc {
     vertical-align: middle;
     position: relative;
     cursor: pointer;
+    width: auto;
+    height: auto;
+    padding: 0;
+    border: none;
+    background: transparent;
+    font: inherit;
+    line-height: 1;
+    color: inherit;
+}
+
+/* Expand hit target to ≥24×24 without moving the caret past the border. */
+.content-page .right-menu ul li.menu-item-has-children .submenu-toggle::before {
+    content: "";
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    width: 24px;
+    height: 24px;
+    transform: translate(-50%, -50%);
 }
 
 .content-page .right-menu ul li.menu-item-has-children .submenu-toggle[aria-expanded="true"] {
     transform: rotate(0deg);
 }
 
-.content-page .right-menu ul li.menu-item-has-children>a {
-    border-left: 1px solid grey;
-    padding-left: 5px;
+.ltr .content-page .right-menu ul li.menu-item-has-children > .menu-item-toggle-wrap > a {
+    border-left: 0;
+    border-right: 1px solid grey;
+    padding-left: 0;
+    padding-right: 5px;
+}
+
+.ltr .content-page .right-menu ul li.menu-item-has-children .submenu-toggle {
+    margin-left: 0;
+    margin-right: 10px;
 }
 
 .banner-right {
@@ -3029,12 +3175,14 @@ body.ltr .shop .content .products .product-item-shop__desc {
     vertical-align: middle;
     text-align: center;
     font-size: 13px;
-    color: white;
+    color: #ffffff;
     margin-right: 5px;
 }
 
-.build a:hover {
-    color: white;
+.build a,
+.build a:hover,
+.build a:focus {
+    color: #ffffff;
 }
 
 .language {
@@ -3349,9 +3497,14 @@ button[name="save_account_details"] {
     margin: 0 5px;
 }
 
-.quantity a {
+.quantity a,
+.quantity button {
     display: inline-block;
     vertical-align: middle;
+    padding: 0;
+    border: none;
+    background: transparent;
+    cursor: pointer;
 }
 
 .woocommerce-cart .quantity,
@@ -3364,7 +3517,9 @@ button[name="save_account_details"] {
 }
 
 .woocommerce-cart .quantity a,
-.category .woocommerce table.shop_table.cart .quantity a {
+.woocommerce-cart .quantity button,
+.category .woocommerce table.shop_table.cart .quantity a,
+.category .woocommerce table.shop_table.cart .quantity button {
     flex-shrink: 0;
     line-height: 0;
     width: 18px;
@@ -3372,7 +3527,9 @@ button[name="save_account_details"] {
 }
 
 .woocommerce-cart .quantity a img,
-.category .woocommerce table.shop_table.cart .quantity a img {
+.woocommerce-cart .quantity button img,
+.category .woocommerce table.shop_table.cart .quantity a img,
+.category .woocommerce table.shop_table.cart .quantity button img {
     width: 18px;
     height: 18px;
     max-width: 18px;
@@ -4398,7 +4555,6 @@ button[name="save_account_details"] {
 
     .content-page .right-menu ul li.menu-item-has-children .submenu-toggle {
         margin-left: 0;
-        width: 20px;
         text-align: center;
     }
 
@@ -5146,5 +5302,31 @@ button[name="save_account_details"] {
 
     .content-page .category.shop .products.blog-cat-archive .blog-cat-post .product-item-image > a.image-link {
         height: 200px;
+    }
+}
+
+.header .top-line .cart:focus-within .cart-header,
+.header .top-line .cart.is-open .cart-header {
+    opacity: 1;
+    z-index: 10;
+    visibility: visible;
+}
+
+.slick-prev:focus-visible,
+.slick-next:focus-visible,
+.slick-dots li button:focus-visible,
+.mfp-close:focus-visible {
+    outline: 2px solid #005fcc;
+    outline-offset: 2px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    *,
+    *::before,
+    *::after {
+        animation-duration: 0.01ms !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: 0.01ms !important;
+        scroll-behavior: auto !important;
     }
 }

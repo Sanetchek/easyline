@@ -5,7 +5,7 @@
 
 get_header();
 ?>
-<main class="content-page muscle-health-page">
+<main id="main" class="content-page muscle-health-page" tabindex="-1">
 	<div class="container">
 		<div class="row">
 			<?php get_sidebar(); ?>

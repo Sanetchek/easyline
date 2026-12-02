@@ -60,7 +60,7 @@ if ($title === '' && empty($items)) {
 					<?php endif; ?>
 
 					<?php if ($item_title !== '') : ?>
-						<p class="mhp-why__card-title" dir="auto"><?php echo esc_html($item_title); ?></p>
+						<h3 class="mhp-why__card-title" dir="auto"><?php echo esc_html($item_title); ?></h3>
 					<?php endif; ?>
 
 					<span class="mhp-why__check" aria-hidden="true">

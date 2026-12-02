@@ -4,7 +4,7 @@
  */
  get_header();
  ?>
- <main class="content-page">
+ <main id="main" class="content-page" tabindex="-1">
    <div class="container">
       <div class="row">
         <?php get_sidebar(); ?>
@@ -36,7 +36,7 @@
             <?php $image = get_field("image",$post->ID);
             if($image){ ?>
             <div>
-              <img src="<?php echo $image['url']; ?>" alt="products" />
+              <img src="<?php echo esc_url( $image['url'] ); ?>" alt="<?php echo esc_attr( ! empty( $image['alt'] ) ? $image['alt'] : get_the_title() ); ?>" />
             </div>
             <?php } ?>
           </div>

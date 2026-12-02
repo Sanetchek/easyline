@@ -2,7 +2,7 @@
 /* Template Name: Medical Categories */
 get_header();
 ?>
-<main class="content-page med-categories-page">
+<main id="main" class="content-page med-categories-page" tabindex="-1">
 	<div class="container">
 		<div class="row">
 			<?php get_sidebar(); ?>
@@ -111,7 +111,7 @@ get_header();
 						</div>
 
 						<div class="image-big">
-							<img src="<?php echo get_template_directory_uri(); ?>/img/shop.png" alt="shop" />
+							<img src="<?php echo get_template_directory_uri(); ?>/img/shop.png" alt="<?php echo esc_attr__( 'Shop', 'easyline' ); ?>" />
 						</div>
 					</div>
 				</div>

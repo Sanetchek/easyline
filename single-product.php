@@ -32,7 +32,7 @@ $image_below_description_url = $get_acf_image_url($image_below_description);
 $image_below_description_big_url = $get_acf_image_url($image_below_description_big);
 ?>
 
-<main class="content-page">
+<main id="main" class="content-page" tabindex="-1">
   <div class="container">
     <div class="row">
       <?php get_sidebar(); ?>
@@ -89,7 +89,7 @@ $image_below_description_big_url = $get_acf_image_url($image_below_description_b
                     <?php if($image_below_description_url){ ?>
                     <div class="image">
                       <a href="<?php echo esc_url($image_below_description_big_url ?: $image_below_description_url); ?>" class="popup">
-                        <img src="<?php echo esc_url($image_below_description_url); ?>" alt="product" />
+                        <img src="<?php echo esc_url($image_below_description_url); ?>" alt="<?php echo esc_attr( get_the_title() ); ?>" />
                       </a>
                     </div>
                   <?php } ?>

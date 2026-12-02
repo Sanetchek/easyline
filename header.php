@@ -15,6 +15,10 @@
 <body <?php body_class($langClass); ?>>
   <?php wp_body_open(); ?>
 
+  <nav class="skip-link-nav" aria-label="<?php echo esc_attr__( 'Skip links', 'easyline' ); ?>">
+    <a class="skip-link screen-reader-text" href="#main"><?php esc_html_e( 'Skip to main content', 'easyline' ); ?></a>
+  </nav>
+
   <header class="header">
     <div class="container">
       <div class="row">

@@ -75,21 +75,25 @@ do_action( 'woocommerce_before_mini_cart' ); ?>
 
 							<div class="list-item-content">
 								<div class="list-item-info">
-									<a href="" class="list-item-info__title"><?php echo get_the_title($product_id); ?></a><br />
-									<span class="count-title"><?php _e('כמות: ', 'easyline') ?> </span><span
-										class="count"><?php echo $cart_item['quantity']; ?></span>
+									<?php if ( empty( $product_permalink ) ) : ?>
+										<span class="list-item-info__title"><?php echo esc_html( get_the_title( $product_id ) ); ?></span><br />
+									<?php else : ?>
+										<a href="<?php echo esc_url( $product_permalink ); ?>" class="list-item-info__title"><?php echo esc_html( get_the_title( $product_id ) ); ?></a><br />
+									<?php endif; ?>
+									<span class="count-title"><?php esc_html_e( 'כמות: ', 'easyline' ); ?> </span><span
+										class="count"><?php echo esc_html( (string) $cart_item['quantity'] ); ?></span>
 								</div>
 
 								<div class="btn-quantity ajax-update-cart">
-									<input type="hidden" name="" data-id="<?php echo $cart_item_key; ?>"
-										value="<?php echo $cart_item['quantity']; ?>">
-									<a href="#" class="plus">
-										<img src="<?php echo get_template_directory_uri(); ?>/img/plus.png" alt="plus" />
-									</a>
+									<input type="hidden" name="" data-id="<?php echo esc_attr( $cart_item_key ); ?>"
+										value="<?php echo esc_attr( (string) $cart_item['quantity'] ); ?>">
+									<button type="button" class="plus" aria-label="<?php echo esc_attr__( 'Increase quantity', 'easyline' ); ?>">
+										<img src="<?php echo esc_url( get_template_directory_uri() ); ?>/img/plus.png" alt="" />
+									</button>
 
-									<a href="#" class="minus">
-										<img src="<?php echo get_template_directory_uri(); ?>/img/minus.png" alt="minus" />
-									</a>
+									<button type="button" class="minus" aria-label="<?php echo esc_attr__( 'Decrease quantity', 'easyline' ); ?>">
+										<img src="<?php echo esc_url( get_template_directory_uri() ); ?>/img/minus.png" alt="" />
+									</button>
 								</div>
 
 								<?php echo wc_get_formatted_cart_item_data( $cart_item ); ?>
@@ -102,7 +106,6 @@ do_action( 'woocommerce_before_mini_cart' ); ?>
 
 				do_action( 'woocommerce_mini_cart_contents' );
 			?>
-			</li>
 		</ul>
 	</div>
 	<div class="basket-right-footer">

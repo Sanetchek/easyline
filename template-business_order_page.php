@@ -23,7 +23,7 @@ if (!is_array($cities)) {
 
 ?>
 
-<main class="content-page business_order_page">
+<main id="main" class="content-page business_order_page" tabindex="-1">
   <form id="business_order_form" aria-label="Business order form">
     <div class="container">
       <div class="row">
@@ -51,7 +51,7 @@ if (!is_array($cities)) {
                   <h1 class="title"><?php the_title(); ?></h1>
                 </div>
               </div>
-              <h2 style="font-size: 0px; line-height: 0">Form</h2>
+              <h2 class="screen-reader-text"><?php esc_html_e( 'Order form', 'easyline' ); ?></h2>
               <div class="row">
                 <div class="col-md-4">
                   <label for="name"><?= $curent_lang['name'] ?> *</label>
@@ -113,30 +113,25 @@ if (!is_array($cities)) {
                             <div class="product_data">
                               <h4 class="title"><?= get_the_title($item['product']); ?></h4>
                               <?= $item['short_description'] ?>
-                              <label>
-                                <span style="line-height: 0; font-size: 0px">Product Units <?= $item['product']; ?></span>
-                                <input type="hidden" id="product-units-<?= $item['product']; ?>"
-                                  name="product_units__<?= $item['product']; ?>"
-                                  data-value="<?= get_the_title($item['product']); ?>"
-                                  class="addToForm product_units__<?= $item['product']; ?>"
-                                  aria-label="Product Units <?= $item['product']; ?>">
-                              </label>
+                              <input type="hidden" id="product-units-<?= esc_attr( $item['product'] ); ?>"
+                                  name="product_units__<?= esc_attr( $item['product'] ); ?>"
+                                  data-value="<?= esc_attr( get_the_title( $item['product'] ) ); ?>"
+                                  class="addToForm product_units__<?= esc_attr( $item['product'] ); ?>">
                               <div class="d-flex">
                                 <button type="button" class="addCounter"
-                                  data-counter=".product_counter__<?= $item['product']; ?>"><img
-                                    src="/wp-content/themes/easyline2/img/plus.png" alt=""></button>
+                                  data-counter=".product_counter__<?= esc_attr( $item['product'] ); ?>"
+                                  aria-label="<?php echo esc_attr( sprintf( __( 'Increase units for %s', 'easyline' ), get_the_title( $item['product'] ) ) ); ?>"><img
+                                    src="<?php echo esc_url( get_template_directory_uri() . '/img/plus.png' ); ?>" alt=""></button>
 
-                                <label>
-                                  <span style="line-height: 0; font-size: 0px">Units <?= $item['product']; ?></span>
-                                  <input type="number" id="units-<?= $item['product']; ?>"
-                                    name="units__<?= $item['product']; ?>"
-                                    class="product_counter product_counter__<?= $item['product']; ?>" value="0" min="0"
-                                    aria-label="Units <?= $item['product']; ?>">
-                                </label>
+                                <label class="screen-reader-text" for="units-<?= esc_attr( $item['product'] ); ?>"><?php echo esc_html( sprintf( __( 'Units for %s', 'easyline' ), get_the_title( $item['product'] ) ) ); ?></label>
+                                  <input type="number" id="units-<?= esc_attr( $item['product'] ); ?>"
+                                    name="units__<?= esc_attr( $item['product'] ); ?>"
+                                    class="product_counter product_counter__<?= esc_attr( $item['product'] ); ?>" value="0" min="0">
 
                                 <button type="button" class="subCounter"
-                                  data-counter=".product_counter__<?= $item['product']; ?>"><img
-                                    src="/wp-content/themes/easyline2/img/minus.png" alt=""></button>
+                                  data-counter=".product_counter__<?= esc_attr( $item['product'] ); ?>"
+                                  aria-label="<?php echo esc_attr( sprintf( __( 'Decrease units for %s', 'easyline' ), get_the_title( $item['product'] ) ) ); ?>"><img
+                                    src="<?php echo esc_url( get_template_directory_uri() . '/img/minus.png' ); ?>" alt=""></button>
                               </div>
                             </div>
                           </div>
@@ -160,13 +155,16 @@ if (!is_array($cities)) {
                                 class="addToForm product_cartons__<?= $item['product']; ?>">
                               <div class="d-flex">
                                 <button type="button" class="addCounter"
-                                  data-counter=".product_counter__<?= $item['product']; ?>"><img
-                                    src="/wp-content/themes/easyline/img/plus.png" alt=""></button>
-                                <input type="number" name="cartons__<?= $item['product']; ?>"
-                                  class="product_counter product_counter__<?= $item['product']; ?>" value="0" min="0">
+                                  data-counter=".product_counter__<?= esc_attr( $item['product'] ); ?>"
+                                  aria-label="<?php echo esc_attr( sprintf( __( 'Increase cartons for %s', 'easyline' ), get_the_title( $item['product'] ) ) ); ?>"><img
+                                    src="<?php echo esc_url( get_template_directory_uri() . '/img/plus.png' ); ?>" alt=""></button>
+                                <label class="screen-reader-text" for="cartons-<?= esc_attr( $item['product'] ); ?>"><?php echo esc_html( sprintf( __( 'Cartons for %s', 'easyline' ), get_the_title( $item['product'] ) ) ); ?></label>
+                                <input type="number" id="cartons-<?= esc_attr( $item['product'] ); ?>" name="cartons__<?= esc_attr( $item['product'] ); ?>"
+                                  class="product_counter product_counter__<?= esc_attr( $item['product'] ); ?>" value="0" min="0">
                                 <button type="button" class="subCounter"
-                                  data-counter=".product_counter__<?= $item['product']; ?>"><img
-                                    src="/wp-content/themes/easyline/img/minus.png" alt=""></button>
+                                  data-counter=".product_counter__<?= esc_attr( $item['product'] ); ?>"
+                                  aria-label="<?php echo esc_attr( sprintf( __( 'Decrease cartons for %s', 'easyline' ), get_the_title( $item['product'] ) ) ); ?>"><img
+                                    src="<?php echo esc_url( get_template_directory_uri() . '/img/minus.png' ); ?>" alt=""></button>
                               </div>
                             </div>
                           </div>

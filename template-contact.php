@@ -4,7 +4,7 @@
  */
  get_header();
  ?>
- <main class="content-page">
+ <main id="main" class="content-page" tabindex="-1">
    <div class="container">
      <div class="row">
          <?php get_sidebar(); ?>
@@ -37,14 +37,14 @@
                  </div>
                </div>
                <div class="col-sm-7 map-wrap">
-                 <div id="map" class="map"></div>
+                 <div id="map" class="map" role="region" aria-label="<?php echo esc_attr__( 'Company location map', 'easyline' ); ?>"></div>
                </div>
              </div>
              <br/>
              <div class="row no-margin">
                <div class="col-sm-6 adress">
                 <div class="bg-contact">
-                  <h4><?php _e('שמרו על קשר ', 'easyline') ?></h4>
+                  <h2><?php esc_html_e( 'שמרו על קשר ', 'easyline' ); ?></h2>
                   <p><strong><?php bloginfo('name') ?></strong></p>
                   <p class="marg_cont"><?php _e('טל: ', 'easyline') ?><a href="tel:046327777"><?php the_field('fax', 'options') ?></a></p>
                   <p><?php _e('דוא”ל: ', 'easyline') ?></span> <span><?php the_field('mail', 'options') ?></p>
@@ -53,13 +53,15 @@
                </div>
                <div class="col-sm-6 social">
                  <div class="bg-contact">
-                    <h4><?php _e('חפשו אותנו ברשת ', 'easyline') ?></h4>
-                    <p><?php _e('נשמח אם תעקבו, תשתפו תפרגנו אנחנו תמיד זמינים בכל פלטפורמה בכל זמן ', 'easyline') ?></p>
+                    <h2><?php esc_html_e( 'חפשו אותנו ברשת ', 'easyline' ); ?></h2>
+                    <p><?php esc_html_e( 'נשמח אם תעקבו, תשתפו תפרגנו אנחנו תמיד זמינים בכל פלטפורמה בכל זמן ', 'easyline' ); ?></p>
                     <?php $social = get_field("social", 'options');
                       if($social){
-                        foreach ($social as $key => $value) { ?>
-                          <a href="<?php echo $value["link"]; ?>" class="facebook">
-                            <img src="<?php echo $value["image"]["url"]; ?>" alt="facebook" />
+                        foreach ($social as $key => $value) {
+                          $social_alt = ! empty( $value['name'] ) ? (string) $value['name'] : ( ! empty( $value['image']['alt'] ) ? (string) $value['image']['alt'] : __( 'Social network', 'easyline' ) );
+                          ?>
+                          <a href="<?php echo esc_url( $value['link'] ); ?>" class="facebook" aria-label="<?php echo esc_attr( $social_alt ); ?>">
+                            <img src="<?php echo esc_url( $value['image']['url'] ); ?>" alt="" />
                           </a>
                         <?php } ?>
                     <?php } ?>
@@ -70,7 +72,7 @@
            <?php $image = get_field("image", 'options');
            if($image){ ?>
            <div>
-            <img src="<?php echo $image['url']; ?>" alt="products" />
+            <img src="<?php echo esc_url( $image['url'] ); ?>" alt="<?php echo esc_attr( ! empty( $image['alt'] ) ? $image['alt'] : get_the_title() ); ?>" />
            </div>
           <?php } ?>
          </div>

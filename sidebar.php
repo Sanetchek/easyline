@@ -1,6 +1,6 @@
 <div class="col-md-2 col-xs-12 sidebar">
-	<nav class="right-menu" aria-label="<?= __('MEnu Right', 'easyline') ?>">
-		<ul>
+	<nav class="right-menu" aria-label="<?php echo esc_attr__( 'Primary sidebar menu', 'easyline' ); ?>">
+		<ul id="primary-menu">
 			<?php  $arg2 = array( 'echo' => false,
 				'container'  => false ,
 				'theme_location' => 'primary',
@@ -14,9 +14,9 @@
 	</nav>
 
 	<?php if (!is_user_logged_in()) : ?>
-		<a href="<?php echo get_permalink( get_option('woocommerce_myaccount_page_id') ); ?>" class="btn-cart">
-			<img class="icon" src="<?php echo get_template_directory_uri(); ?>/img/cart-black.png" alt="cart" />
-			<span class="text"><?php _e('לקוח חדש? ', 'easyline') ?> <br/><?php _e('לחץ כאן ', 'easyline') ?></span>
+		<a href="<?php echo esc_url( get_permalink( get_option( 'woocommerce_myaccount_page_id' ) ) ); ?>" class="btn-cart">
+			<img class="icon" src="<?php echo esc_url( get_template_directory_uri() ); ?>/img/cart-black.png" alt="" aria-hidden="true" />
+			<span class="text"><?php esc_html_e( 'לקוח חדש? ', 'easyline' ); ?> <br/><?php esc_html_e( 'לחץ כאן ', 'easyline' ); ?></span>
 		</a>
 	<?php endif; ?>
 
@@ -35,8 +35,11 @@
 		<div class="banners">
 			<?php foreach ($banners as $key => $value) { ?>
 				<?php if ($value["link"]) : ?>
-					<a href="<?php echo $value["link"]; ?>" class="banner-right">
-						<img src="<?php echo $value["banner"]['url']; ?>" alt="banner" />
+					<?php
+					$banner_alt = ! empty( $value['banner']['alt'] ) ? (string) $value['banner']['alt'] : __( 'Promotional banner', 'easyline' );
+					?>
+					<a href="<?php echo esc_url( $value['link'] ); ?>" class="banner-right" aria-label="<?php echo esc_attr( $banner_alt ); ?>">
+						<img src="<?php echo esc_url( $value['banner']['url'] ); ?>" alt="<?php echo esc_attr( $banner_alt ); ?>" />
 					</a>
 				<?php endif ?>
 			<?php } ?>
