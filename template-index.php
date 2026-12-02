@@ -13,25 +13,50 @@ get_header(); ?>
 				<?php // echo do_shortcode('[rev_slider alias="home"]'); ?>
 				<div class="home-banner-slider">
 					<?php
-					$slider_big = get_field("slider_big");
+					$slider_big = get_field( 'slider_big' );
 
-					foreach ($slider_big as $key => $slides) { ?>
-						<?php
-							$link = $slides['link'];
-							$image = wp_is_mobile() && $slides['mobile_image'] ? $slides['mobile_image'] : $slides['image']['sizes']['large'];
-							$banner_label = ! empty( $slides['title'] ) ? (string) $slides['title'] : sprintf(
+					if ( is_array( $slider_big ) ) {
+						foreach ( $slider_big as $key => $slides ) {
+							$link           = ! empty( $slides['link'] ) ? (string) $slides['link'] : '';
+							$desktop_id     = easyline_attachment_id( $slides['image'] ?? null );
+							$mobile_id      = easyline_attachment_id( $slides['mobile_image'] ?? null );
+							$banner_label   = ! empty( $slides['title'] ) ? (string) $slides['title'] : sprintf(
 								/* translators: %d: banner slide number */
 								__( 'Banner slide %d', 'easyline' ),
 								(int) $key + 1
 							);
-						?>
+							$is_first_slide = (int) $key === 0;
+							$img_attrs      = array(
+								'alt'     => $banner_label,
+								'class'   => 'home-banner__media',
+								'loading' => $is_first_slide ? 'eager' : 'lazy',
+							);
+							if ( $is_first_slide ) {
+								$img_attrs['fetchpriority'] = 'high';
+							}
 
-						<div class="home-banner" style="background-image:url(<?php echo esc_url( $image ); ?>);background-repeat:no-repeat;background-size:cover;">
-							<?php if ($link) : ?>
+							$banner_html = easyline_image(
+								$desktop_id,
+								array( 1024, 0 ),
+								$img_attrs,
+								$mobile_id > 0 ? $mobile_id : null,
+								array(
+									'max' => array(
+										'767' => array( 768, 0 ),
+									),
+								)
+							);
+							?>
+						<div class="home-banner">
+							<?php echo $banner_html; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- liteimage/wp_get_attachment_image ?>
+							<?php if ( $link ) : ?>
 								<a href="<?php echo esc_url( $link ); ?>" class="home-banner__link"><span class="screen-reader-text"><?php echo esc_html( $banner_label ); ?></span></a>
 							<?php endif; ?>
 						</div>
-					<?php	} ?>
+							<?php
+						}
+					}
+					?>
 				</div>
 
 				<div class="category shop category-shop-slider visible-xs-block">
@@ -58,9 +83,21 @@ get_header(); ?>
 											<div class="product-item-shop__title">
 												<a href="<?php echo esc_url( get_category_link( $cat->term_id ) ); ?>"><?php echo esc_html( $cat->name ); ?></a>
 											</div>
-										 <?php $thumbnail_id = get_term_meta( $cat->term_id, 'thumbnail_id', true );
-										 $image = wp_get_attachment_url( $thumbnail_id );  ?>
-											<a href="<?php echo esc_url( get_category_link( $cat->term_id ) ); ?>" class="image-link"><img src="<?php echo esc_url( $image ); ?>" class="image" alt="<?php echo esc_attr( $cat->name ); ?>" /></a>
+										 <?php
+										 $thumbnail_id = (int) get_term_meta( $cat->term_id, 'thumbnail_id', true );
+										 ?>
+											<a href="<?php echo esc_url( get_category_link( $cat->term_id ) ); ?>" class="image-link"><?php
+												echo easyline_image( // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped
+													$thumbnail_id,
+													array( 400, 0 ),
+													array(
+														'class'    => 'image',
+														'alt'      => $cat->name,
+														'loading'  => 'lazy',
+														'decoding' => 'async',
+													)
+												);
+											?></a>
 											<div class="product-item-shop__more-wrap">
 												<a href="<?php echo esc_url( get_category_link( $cat->term_id ) ); ?>" class="more"><?php esc_html_e( 'לפרטים נוספים ', 'easyline' ); ?>></a>
 											</div>

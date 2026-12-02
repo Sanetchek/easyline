@@ -109,7 +109,17 @@ if (!is_array($cities)) {
                     <?php foreach ($data['products_to_order_by_units'] as $item): ?>
                         <div class="col-md-4">
                           <div class="single_product">
-                            <?= get_the_post_thumbnail($item['product'], 'thumbnail'); ?>
+                            <?php
+                            echo easyline_image( // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped
+                              (int) get_post_thumbnail_id( $item['product'] ),
+                              array( 150, 0 ),
+                              array(
+                                'alt'      => get_the_title( $item['product'] ),
+                                'loading'  => 'lazy',
+                                'decoding' => 'async',
+                              )
+                            );
+                            ?>
                             <div class="product_data">
                               <h4 class="title"><?= get_the_title($item['product']); ?></h4>
                               <?= $item['short_description'] ?>
@@ -146,7 +156,17 @@ if (!is_array($cities)) {
                     <?php foreach ($data['products_to_order_by_cartons'] as $item): ?>
                         <div class="col-md-4">
                           <div class="single_product">
-                            <?= get_the_post_thumbnail($item['product'], 'thumbnail'); ?>
+                            <?php
+                            echo easyline_image( // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped
+                              (int) get_post_thumbnail_id( $item['product'] ),
+                              array( 150, 0 ),
+                              array(
+                                'alt'      => get_the_title( $item['product'] ),
+                                'loading'  => 'lazy',
+                                'decoding' => 'async',
+                              )
+                            );
+                            ?>
                             <div class="product_data">
                               <h4 class="title"><?= get_the_title($item['product']); ?></h4>
                               <?= $item['short_description'] ?>
@@ -196,7 +216,7 @@ if (!is_array($cities)) {
   </form>
 
   <div class="preloader">
-    <img src="/wp-content/themes/easyline/img/preloader.gif" alt="">
+    <img src="<?php echo esc_url( get_template_directory_uri() . '/img/preloader.gif' ); ?>" width="64" height="64" alt="" />
     <div class="thanks" style="display:none;">
       <h2><?= $curent_lang['thanks'] ?></h2>
     </div>

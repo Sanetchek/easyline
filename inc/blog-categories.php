@@ -171,23 +171,24 @@ function easyline_get_blog_page_visible_category_ids($page_id = 0) {
  */
 function easyline_get_blog_category_image_url($term_id, $size = 'medium') {
 	$image = function_exists('get_field') ? get_field('blog_category_image', 'category_' . $term_id) : '';
+	$id    = function_exists('easyline_attachment_id') ? easyline_attachment_id($image) : 0;
 
-	if (is_array($image) && !empty($image['sizes'][$size])) {
-		return $image['sizes'][$size];
-	}
+	if ($id > 0) {
+		$thumb = is_string($size) && $size !== '' ? $size : 'medium';
+		if (function_exists('easyline_image_src') && is_array($size)) {
+			$src = easyline_image_src($id, $size);
+			if (is_array($src) && !empty($src[0])) {
+				return (string) $src[0];
+			}
+		}
 
-	if (is_array($image) && !empty($image['url'])) {
-		return $image['url'];
-	}
-
-	if (is_numeric($image)) {
-		$image_url = wp_get_attachment_image_url((int) $image, $size);
+		$image_url = wp_get_attachment_image_url($id, is_string($thumb) ? $thumb : 'medium');
 		if ($image_url) {
 			return $image_url;
 		}
 	}
 
-	if (is_string($image) && !empty($image)) {
+	if (is_string($image) && $image !== '' && filter_var($image, FILTER_VALIDATE_URL)) {
 		return $image;
 	}
 

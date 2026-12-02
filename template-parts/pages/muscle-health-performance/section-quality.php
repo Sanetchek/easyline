@@ -46,10 +46,9 @@ if ($title === '' && $text === '' && empty($logos)) {
 					<li class="mhp-quality__logo">
 						<?php if ($image_id) : ?>
 							<?php
-							echo wp_get_attachment_image(
-								$image_id,
-								'medium',
-								false,
+							echo easyline_image(
+								(int) $image_id,
+								array( 300, 0 ),
 								array(
 									'alt'      => $alt,
 									'loading'  => 'lazy',

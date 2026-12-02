@@ -37,8 +37,9 @@ get_header();
 
 								if (!empty($blog_categories)) :
 									foreach ($blog_categories as $blog_category) :
-										$category_link = get_category_link($blog_category->term_id);
-										$category_image = easyline_get_blog_category_image_url($blog_category->term_id, 'medium');
+										$category_link  = get_category_link($blog_category->term_id);
+										$category_field = function_exists('get_field') ? get_field('blog_category_image', 'category_' . $blog_category->term_id) : null;
+										$category_id    = easyline_attachment_id($category_field);
 										?>
 										<section class="blog-page blog-category-page">
 											<div class="blog-content blog-category-content">
@@ -47,7 +48,24 @@ get_header();
 												</div>
 
 												<a href="<?php echo esc_url($category_link); ?>" class="image-link">
-													<img src="<?php echo esc_url($category_image); ?>" class="image" alt="<?php echo esc_attr($blog_category->name); ?>" />
+													<?php
+													if ( $category_id > 0 ) {
+														echo easyline_image( // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped
+															$category_id,
+															array( 400, 0 ),
+															array(
+																'class'    => 'image',
+																'alt'      => $blog_category->name,
+																'loading'  => 'lazy',
+																'decoding' => 'async',
+															)
+														);
+													} else {
+														?>
+														<img src="<?php echo esc_url( easyline_get_blog_category_image_url( $blog_category->term_id, 'medium' ) ); ?>" class="image" width="400" height="300" alt="<?php echo esc_attr( $blog_category->name ); ?>" loading="lazy" decoding="async" />
+														<?php
+													}
+													?>
 												</a>
 											</div>
 										</section>

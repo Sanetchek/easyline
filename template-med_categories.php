@@ -72,9 +72,18 @@ get_header();
 											<a href="<?php echo get_term_link($category); ?>" class="image-link">
 												<?php
 												if ($category_image_id) {
-													echo wp_get_attachment_image($category_image_id, 'medium', false, ['alt' => $category->name, 'class' => 'image', 'loading' => 'lazy', 'decoding' => 'async']);
+													echo easyline_image( // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped
+														(int) $category_image_id,
+														array( 400, 0 ),
+														array(
+															'alt'      => $category->name,
+															'class'    => 'image',
+															'loading'  => 'lazy',
+															'decoding' => 'async',
+														)
+													);
 												} else {
-													echo '<img src="' . get_template_directory_uri() . '/img/shop.png" class="image" alt="' . esc_attr($category->name) . '" />';
+													echo '<img src="' . esc_url( get_template_directory_uri() . '/img/shop.png' ) . '" class="image" width="400" height="300" alt="' . esc_attr($category->name) . '" loading="lazy" decoding="async" />';
 												}
 												?>
 											</a>

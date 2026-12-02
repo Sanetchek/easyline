@@ -90,7 +90,17 @@ $products_query = new WP_Query(
 													<span class="out-of-stock-message"><?php echo esc_html__('אזל מהמלאי', 'easyline'); ?></span>
 												<?php endif; ?>
 											</span>
-											<div class="product-image-wrap"><?php echo get_the_post_thumbnail($product_id); ?></div>
+											<div class="product-image-wrap"><?php
+												echo easyline_image( // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped
+													(int) get_post_thumbnail_id( $product_id ),
+													array( 300, 0 ),
+													array(
+														'alt'      => get_the_title( $product_id ),
+														'loading'  => 'lazy',
+														'decoding' => 'async',
+													)
+												);
+											?></div>
 										</a>
 
 										<div class="button-wrap">

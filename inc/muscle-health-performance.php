@@ -15,24 +15,18 @@ if (!defined('ABSPATH')) {
  * @return string
  */
 function easyline_get_acf_image_url($image, $size = 'full') {
-	if (is_array($image)) {
-		if (!empty($image['ID'])) {
-			$url = wp_get_attachment_image_url((int) $image['ID'], $size);
-			if ($url) {
-				return $url;
-			}
-		}
+	$id = function_exists('easyline_attachment_id') ? easyline_attachment_id($image) : 0;
 
-		if (!empty($image['url']) && is_string($image['url'])) {
-			return $image['url'];
+	if ($id > 0) {
+		$wp_size = is_string($size) && $size !== '' ? $size : 'full';
+		$url     = wp_get_attachment_image_url($id, $wp_size);
+		if ($url) {
+			return $url;
 		}
-
-		return '';
 	}
 
-	if (is_numeric($image)) {
-		$url = wp_get_attachment_image_url((int) $image, $size);
-		return $url ? $url : '';
+	if (is_array($image) && !empty($image['url']) && is_string($image['url'])) {
+		return $image['url'];
 	}
 
 	if (is_string($image) && filter_var($image, FILTER_VALIDATE_URL)) {

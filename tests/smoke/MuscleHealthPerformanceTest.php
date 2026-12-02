@@ -143,7 +143,7 @@ $assertContains($solutions, "_x('%1\$s %2\$s'", 'Product CTA must include the se
 
 $knowledge = (string) file_get_contents($themeRoot . '/template-parts/pages/muscle-health-performance/section-knowledge.php');
 $assertContains($knowledge, 'esc_html(get_the_title($article_id))', 'Article titles must be escaped.');
-$assertContains($knowledge, 'get_the_post_thumbnail', 'Knowledge cards must render selected post featured images.');
+$assertContains($knowledge, 'easyline_image', 'Knowledge cards must render selected post featured images via theme helper.');
 
 $commonJs = (string) file_get_contents($themeRoot . '/js/common.js');
 $assertContains($commonJs, 'aria-expanded', 'common.js FAQ handler must manage aria-expanded.');

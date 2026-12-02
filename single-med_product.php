@@ -115,7 +115,16 @@ if ($med_categories && !is_wp_error($med_categories)) {
 									<?php
 									if ($category_image_id) {
 										echo '<div class="med-category-image">';
-										echo wp_get_attachment_image($category_image_id, [0, 80], false, ['alt' => $first_category->name, 'class' => 'med-category-thumbnail', 'loading' => 'lazy', 'decoding' => 'async']);
+										echo easyline_image( // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped
+											(int) $category_image_id,
+											array( 0, 80 ),
+											array(
+												'alt'      => $first_category->name,
+												'class'    => 'med-category-thumbnail',
+												'loading'  => 'lazy',
+												'decoding' => 'async',
+											)
+										);
 										echo '</div>';
 									}
 									?>
@@ -191,10 +200,20 @@ if ($med_categories && !is_wp_error($med_categories)) {
 							</div>
 
 							<div class="image-block">
-								<?php $image_id = get_post_thumbnail_id(); ?>
-								<?php if ($image_id) : ?>
-									<?php $alt = get_post_meta($image_id, '_wp_attachment_image_alt', true) ?: __('Image', 'easyline'); ?>
-									<?php echo wp_get_attachment_image($image_id, [0, 391], false, ['alt' => $alt]); ?>
+								<?php $image_id = (int) get_post_thumbnail_id(); ?>
+								<?php if ( $image_id > 0 ) : ?>
+									<?php $alt = get_post_meta( $image_id, '_wp_attachment_image_alt', true ) ?: __( 'Image', 'easyline' ); ?>
+									<?php
+									echo easyline_image( // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped
+										$image_id,
+										array( 0, 391 ),
+										array(
+											'alt'      => $alt,
+											'loading'  => 'eager',
+											'decoding' => 'async',
+										)
+									);
+									?>
 								<?php endif; ?>
 							</div>
 						</div>

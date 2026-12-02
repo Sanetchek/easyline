@@ -36,9 +36,14 @@
                         <div class="desc">
                             <?php the_post(); the_content(); ?>
                         </div>
-                        <?php $image = get_field("image",$post->ID);
+                        <?php
+                        $image    = get_field( 'image', $post->ID );
+                        $image_id = easyline_attachment_id( $image );
+                        $full_src = $image_id > 0 ? easyline_image_src( $image_id, 'full' ) : null;
+                        $full_url = is_array( $full_src ) ? $full_src[0] : '';
 
-                        if($image){ ?>
+                        if ( $image_id > 0 ) {
+                            ?>
                         <div class="image-products">
                             <div class="container">
                                 <div class="row">
@@ -47,17 +52,38 @@
                                     </div>
 
                                     <div class="col-md-12">
-                                        <a class="popup" href="<?php echo esc_url( $image['url'] ); ?>">
-                                            <img id="popup_img1" src="<?php echo esc_url( $image['url'] ); ?>" alt="<?php echo esc_attr( get_the_title() ); ?>" />
+                                        <a class="popup" href="<?php echo esc_url( $full_url ); ?>">
+                                            <?php
+                                            echo easyline_image( // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped
+                                                $image_id,
+                                                array( 1200, 0 ),
+                                                array(
+                                                    'id'       => 'popup_img1',
+                                                    'alt'      => get_the_title(),
+                                                    'loading'  => 'lazy',
+                                                    'decoding' => 'async',
+                                                )
+                                            );
+                                            ?>
                                         </a>
 
                                         <button type="button" class="zoom" aria-label="<?php echo esc_attr__( 'Zoom product image', 'easyline' ); ?>">
                                             <span class="zoom__text"><?php echo esc_html( (string) get_field( 'zoom_text', $post->ID ) ); ?></span>
-                                            <?php $zoom_search = get_field("zoom_search", $post->ID);
-
-                                            if($zoom_search){ ?>
-                                              <img class="zoom__search" src="<?php echo esc_url( $zoom_search['url'] ); ?>" alt="" aria-hidden="true" />
-                                            <?php } ?>
+                                            <?php
+                                            $zoom_search_id = easyline_attachment_id( get_field( 'zoom_search', $post->ID ) );
+                                            if ( $zoom_search_id > 0 ) {
+                                                echo easyline_image( // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped
+                                                    $zoom_search_id,
+                                                    array( 48, 0 ),
+                                                    array(
+                                                        'class'    => 'zoom__search',
+                                                        'alt'      => '',
+                                                        'loading'  => 'lazy',
+                                                        'decoding' => 'async',
+                                                    )
+                                                );
+                                            }
+                                            ?>
                                         </button>
                                     </div>
                                 </div>
@@ -66,10 +92,25 @@
                         <?php } ?>
 
                         <div class="table">
-                            <?php $color_table_image = get_field("color_table_image",$post->ID);
-                          if($color_table_image){ ?>
-                            <a class="popup" href="<?php echo esc_url( $color_table_image['url'] ); ?>">
-                                <img id="popup_img" src="<?php echo esc_url( $color_table_image['url'] ); ?>" alt="<?php echo esc_attr__( 'Product nutrition table', 'easyline' ); ?>" />
+                            <?php
+                            $color_table_id  = easyline_attachment_id( get_field( 'color_table_image', $post->ID ) );
+                            $color_table_src = $color_table_id > 0 ? easyline_image_src( $color_table_id, 'full' ) : null;
+                            $color_table_url = is_array( $color_table_src ) ? $color_table_src[0] : '';
+                            if ( $color_table_id > 0 ) {
+                                ?>
+                            <a class="popup" href="<?php echo esc_url( $color_table_url ); ?>">
+                                <?php
+                                echo easyline_image( // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped
+                                    $color_table_id,
+                                    array( 1200, 0 ),
+                                    array(
+                                        'id'       => 'popup_img',
+                                        'alt'      => __( 'Product nutrition table', 'easyline' ),
+                                        'loading'  => 'lazy',
+                                        'decoding' => 'async',
+                                    )
+                                );
+                                ?>
                             </a>
                             <?php } ?>
                         </div>

@@ -71,4 +71,39 @@ if (preg_match('/function easyline_mhp_default_product_ids\(\)\s*\{([\s\S]*?)\n\
 $business = (string) file_get_contents($themeRoot . '/template-business_order_page.php');
 perf_assert(strpos($business, 'easyline_israel_cities') !== false, 'business order cities query must be transient-cached');
 
+$images = (string) file_get_contents($themeRoot . '/inc/images.php');
+perf_assert(is_file($themeRoot . '/inc/images.php'), 'inc/images.php must exist');
+perf_assert(strpos($images, 'function easyline_attachment_id') !== false, 'images helper must define easyline_attachment_id');
+perf_assert(strpos($images, 'function easyline_image') !== false, 'images helper must define easyline_image');
+perf_assert(strpos($images, 'function easyline_image_src') !== false, 'images helper must define easyline_image_src');
+perf_assert(strpos($images, "function_exists( 'liteimage' )") !== false || strpos($images, 'function_exists(\'liteimage\')') !== false, 'easyline_image must guard liteimage()');
+perf_assert(strpos($images, 'wp_get_attachment_image') !== false, 'easyline_image must fall back to wp_get_attachment_image');
+
+$functionsFull = (string) file_get_contents($themeRoot . '/functions.php');
+perf_assert(strpos($functionsFull, "inc/images.php") !== false, 'functions.php must require images helper');
+perf_assert(strpos($functionsFull, 'easyline_needs_slick') !== false, 'slick CSS must be conditional');
+perf_assert(strpos($functionsFull, 'easyline_preload_critical_fonts') !== false, 'critical fonts must be preloaded');
+perf_assert(strpos($functionsFull, 'easyline_asset_version') !== false, 'assets must use filemtime versions');
+
+$index = (string) file_get_contents($themeRoot . '/template-index.php');
+perf_assert(strpos($index, 'background-image:url(') === false, 'home slider must not use inline background-image');
+perf_assert(strpos($index, 'easyline_image') !== false, 'home slider must use easyline_image');
+perf_assert(
+	strpos($index, "fetchpriority") !== false && strpos($index, "'high'") !== false,
+	'first home slide must set fetchpriority high'
+);
+
+$sidebar = (string) file_get_contents($themeRoot . '/sidebar.php');
+perf_assert(strpos($sidebar, "['banner']['url']") === false && strpos($sidebar, '["banner"]["url"]') === false, 'sidebar banners must not use full banner URL');
+perf_assert(strpos($sidebar, 'easyline_image') !== false, 'sidebar banners must use easyline_image');
+
+$logo = (string) file_get_contents($themeRoot . '/template-parts/header/logo.php');
+perf_assert(strpos($logo, 'easyline_image') !== false, 'logo must use easyline_image');
+perf_assert(strpos($logo, "['url']") === false, 'logo must not echo raw ACF url');
+
+$styleCss = (string) file_get_contents($themeRoot . '/css/style.css');
+perf_assert(strpos($styleCss, 'font-display: swap') !== false, 'fonts must set font-display swap');
+perf_assert(strpos($styleCss, '/wp-content/themes/easyline/img/') === false, 'style.css must not reference old easyline theme image paths');
+perf_assert(strpos($styleCss, 'MyriadHebrew') === false, 'unused Myriad @font-face must be removed');
+
 exit($failed > 0 ? 1 : 0);

@@ -123,31 +123,70 @@ function theme_init_cleanup() {
 add_action('init', 'theme_init_cleanup');
 
 // Scripts & Styles
+/**
+ * Theme asset version based on filemtime.
+ */
+function easyline_asset_version(string $relative_path): ?string {
+	$path = get_template_directory() . $relative_path;
+	return file_exists($path) ? (string) filemtime($path) : null;
+}
+
+/**
+ * Whether current view needs Slick carousel CSS.
+ */
+function easyline_needs_slick(): bool {
+	if (is_front_page() || is_home()) {
+		return true;
+	}
+
+	if (
+		is_singular('product')
+		|| is_post_type_archive('product')
+		|| is_tax('product_cat')
+		|| is_page_template('template-index.php')
+		|| is_page_template('template-cat.php')
+		|| is_page_template('template-products.php')
+	) {
+		return true;
+	}
+
+	if (function_exists('get_field')) {
+		$banners = get_field('banners', 'options');
+		if (is_array($banners) && $banners !== []) {
+			return true;
+		}
+	}
+
+	return false;
+}
+
 function theme_enqueue_assets() {
+	$uri = get_template_directory_uri();
+
 	// Styles
-	wp_enqueue_style('bootstrap', get_template_directory_uri() . '/css/bootstrap.min.css');
-	wp_enqueue_style('magnific', get_template_directory_uri() . '/css/magnific-popup.css');
-	wp_enqueue_style('slick', get_template_directory_uri() . '/css/slick.css');
-	wp_enqueue_style('slick-theme', get_template_directory_uri() . '/css/slick-theme.css');
-	$style_path = get_template_directory() . '/css/style.css';
-	$style_ver  = file_exists($style_path) ? (string) filemtime($style_path) : null;
-	wp_enqueue_style('style', get_template_directory_uri() . '/css/style.css', array(), $style_ver);
-	wp_enqueue_style('awesome', get_template_directory_uri() . '/css/font-awesome.min.css');
+	wp_enqueue_style('bootstrap', $uri . '/css/bootstrap.min.css', array(), easyline_asset_version('/css/bootstrap.min.css'));
+	wp_enqueue_style('magnific', $uri . '/css/magnific-popup.css', array(), easyline_asset_version('/css/magnific-popup.css'));
+
+	if (easyline_needs_slick()) {
+		wp_enqueue_style('slick', $uri . '/css/slick.css', array(), easyline_asset_version('/css/slick.css'));
+		wp_enqueue_style('slick-theme', $uri . '/css/slick-theme.css', array('slick'), easyline_asset_version('/css/slick-theme.css'));
+	}
+
+	wp_enqueue_style('style', $uri . '/css/style.css', array(), easyline_asset_version('/css/style.css'));
+	wp_enqueue_style('awesome', $uri . '/css/font-awesome.min.css', array(), easyline_asset_version('/css/font-awesome.min.css'));
 
 	// Scripts
-	wp_enqueue_script('app', get_template_directory_uri() . '/js/app.js', array('jquery'), null, true);
-	wp_enqueue_script('magnific', get_template_directory_uri() . '/js/jquery.magnific-popup.min.js', array('jquery'), null, true);
+	wp_enqueue_script('app', $uri . '/js/app.js', array('jquery'), easyline_asset_version('/js/app.js'), true);
+	wp_enqueue_script('magnific', $uri . '/js/jquery.magnific-popup.min.js', array('jquery'), easyline_asset_version('/js/jquery.magnific-popup.min.js'), true);
 
 	$needs_zoom = is_singular('product') || is_page_template('template-products.php');
 	if ($needs_zoom) {
-		wp_enqueue_script('hammer', get_template_directory_uri() . '/js/hammer.min.js', array('jquery'), null, true);
-		wp_enqueue_script('mousewheel', get_template_directory_uri() . '/js/jquery.mousewheel.min.js', array('jquery'), null, true);
-		wp_enqueue_script('zoom2', get_template_directory_uri() . '/js/ap-image-zoom.js', array('jquery'), null, true);
+		wp_enqueue_script('hammer', $uri . '/js/hammer.min.js', array('jquery'), easyline_asset_version('/js/hammer.min.js'), true);
+		wp_enqueue_script('mousewheel', $uri . '/js/jquery.mousewheel.min.js', array('jquery'), easyline_asset_version('/js/jquery.mousewheel.min.js'), true);
+		wp_enqueue_script('zoom2', $uri . '/js/ap-image-zoom.js', array('jquery'), easyline_asset_version('/js/ap-image-zoom.js'), true);
 	}
 
-	$common_path = get_template_directory() . '/js/common.js';
-	$common_ver  = file_exists($common_path) ? (string) filemtime($common_path) : null;
-	wp_enqueue_script('commonjs', get_template_directory_uri() . '/js/common.js', array('jquery', 'app'), $common_ver, true);
+	wp_enqueue_script('commonjs', $uri . '/js/common.js', array('jquery', 'app'), easyline_asset_version('/js/common.js'), true);
 
 	// Google Maps (only for contact template)
 	if (is_page_template('template-contact.php')) {
@@ -155,13 +194,11 @@ function theme_enqueue_assets() {
 	}
 
 	if (is_page_template('template-muscle-health-performance.php')) {
-		$mhp_css_path = get_template_directory() . '/css/pages/muscle-health-performance.css';
-		$mhp_css_ver  = file_exists($mhp_css_path) ? (string) filemtime($mhp_css_path) : null;
 		wp_enqueue_style(
 			'muscle-health-performance',
-			get_template_directory_uri() . '/css/pages/muscle-health-performance.css',
+			$uri . '/css/pages/muscle-health-performance.css',
 			array('style'),
-			$mhp_css_ver
+			easyline_asset_version('/css/pages/muscle-health-performance.css')
 		);
 	}
 
@@ -177,6 +214,25 @@ function theme_enqueue_assets() {
 	wp_localize_script('commonjs', 'easylineAjax', $ajax_data);
 }
 add_action('wp_enqueue_scripts', 'theme_enqueue_assets');
+
+/**
+ * Preload critical Open Sans Hebrew faces.
+ */
+function easyline_preload_critical_fonts(): void {
+	$uri = get_template_directory_uri();
+	$regular = $uri . '/fonts/opensanshebrew/OpenSansHebrew-Regular.woff';
+	$bold    = $uri . '/fonts/opensanshebrew/OpenSansHebrew-Bold.woff';
+
+	printf(
+		'<link rel="preload" href="%s" as="font" type="font/woff" crossorigin>' . "\n",
+		esc_url($regular)
+	);
+	printf(
+		'<link rel="preload" href="%s" as="font" type="font/woff" crossorigin>' . "\n",
+		esc_url($bold)
+	);
+}
+add_action('wp_head', 'easyline_preload_critical_fonts', 1);
 
 // Remove wp-embed script from footer
 function theme_remove_wp_embed() {
@@ -198,6 +254,9 @@ function get_page_id_med_products() {
 	$page_id = 6660;
 	return $page_id;
 }
+
+/** Image helpers (LiteImage + WP fallback) */
+require_once get_template_directory() . '/inc/images.php';
 
 /** Custom Code */
 require_once(get_template_directory() . '/inc/custom-code.php');

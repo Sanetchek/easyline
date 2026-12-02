@@ -46,7 +46,17 @@
                         $social_alt = ! empty( $value['name'] ) ? (string) $value['name'] : ( ! empty( $value['image']['alt'] ) ? (string) $value['image']['alt'] : __( 'Social network', 'easyline' ) );
                         ?>
                   <a href="<?php echo esc_url( $value['link'] ); ?>" class="facebook" aria-label="<?php echo esc_attr( $social_alt ); ?>">
-                    <img src="<?php echo esc_url( $value['image']['url'] ); ?>" alt="" />
+                    <?php
+					echo easyline_image( // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped
+						easyline_attachment_id( $value['image'] ?? null ),
+						array( 48, 0 ),
+						array(
+							'alt'      => '',
+							'loading'  => 'lazy',
+							'decoding' => 'async',
+						)
+					);
+					?>
                   </a>
                   <?php } ?>
                   <?php } ?>
@@ -101,15 +111,24 @@
             <div class="copyright"><?php echo esc_html__( 'כל הזכויות שמורות לאיזיליין© ', 'easyline' ); ?></div>
             <div class="logo-footer">
               <?php
-              $footer_logo = get_field( 'logo-footer', 'options' );
-              $footer_logo_url = is_array( $footer_logo ) && ! empty( $footer_logo['url'] ) ? $footer_logo['url'] : '';
+              $footer_logo    = get_field( 'logo-footer', 'options' );
+              $footer_logo_id = easyline_attachment_id( $footer_logo );
               if ( ! is_front_page() ) {
                 ?>
               <a href="<?php echo esc_url( home_url( '/' ) ); ?>">
                 <?php } ?>
-                <?php if ( $footer_logo_url ) : ?>
-                <img src="<?php echo esc_url( $footer_logo_url ); ?>"
-                  alt="<?php echo esc_attr__( 'Easyline logo', 'easyline' ); ?>" />
+                <?php if ( $footer_logo_id > 0 ) : ?>
+                <?php
+				echo easyline_image( // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped
+					$footer_logo_id,
+					array( 64, 0 ),
+					array(
+						'alt'      => __( 'Easyline logo', 'easyline' ),
+						'loading'  => 'lazy',
+						'decoding' => 'async',
+					)
+				);
+				?>
                 <?php endif; ?>
                 <?php if ( ! is_front_page() ) { ?>
               </a>

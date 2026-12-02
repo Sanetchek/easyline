@@ -62,9 +62,19 @@ do_action( 'woocommerce_before_cart' ); ?>
 						</td>
 
 						<td class="product-thumbnail">
-						<?php $thumbnail = apply_filters( 'woocommerce_cart_item_thumbnail', $_product->get_image(), $cart_item, $cart_item_key ); ?>
-						<a href="<?php echo $product_permalink; ?>"><?php echo get_the_post_thumbnail($product_id); ?></a>
-
+						<a href="<?php echo esc_url( $product_permalink ); ?>">
+							<?php
+							echo easyline_image( // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped
+								(int) get_post_thumbnail_id( $product_id ),
+								array( 150, 0 ),
+								array(
+									'alt'      => $_product->get_name(),
+									'loading'  => 'lazy',
+									'decoding' => 'async',
+								)
+							);
+							?>
+						</a>
 						</td>
 
 						<td class="product-name" data-title="<?php esc_attr_e( 'Product', 'woocommerce' ); ?>">

@@ -37,9 +37,20 @@
 				<?php if ($value["link"]) : ?>
 					<?php
 					$banner_alt = ! empty( $value['banner']['alt'] ) ? (string) $value['banner']['alt'] : __( 'Promotional banner', 'easyline' );
+					$banner_id  = easyline_attachment_id( $value['banner'] ?? null );
 					?>
 					<a href="<?php echo esc_url( $value['link'] ); ?>" class="banner-right" aria-label="<?php echo esc_attr( $banner_alt ); ?>">
-						<img src="<?php echo esc_url( $value['banner']['url'] ); ?>" alt="<?php echo esc_attr( $banner_alt ); ?>" />
+						<?php
+						echo easyline_image( // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped
+							$banner_id,
+							array( 400, 0 ),
+							array(
+								'alt'      => $banner_alt,
+								'loading'  => 'lazy',
+								'decoding' => 'async',
+							)
+						);
+						?>
 					</a>
 				<?php endif ?>
 			<?php } ?>

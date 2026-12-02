@@ -80,10 +80,9 @@ if (!function_exists('wc_get_product')) {
 						<?php if ($image_id) : ?>
 							<div class="mhp-solutions__media">
 								<?php
-								echo wp_get_attachment_image(
-									$image_id,
-									'medium',
-									false,
+								echo easyline_image(
+									(int) $image_id,
+									array( 400, 0 ),
 									array(
 										'class'    => 'mhp-solutions__image',
 										'alt'      => $product_name,

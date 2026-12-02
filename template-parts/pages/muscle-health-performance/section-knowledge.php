@@ -63,11 +63,12 @@ if ($title === '' && empty($posts)) {
 					<?php if ($has_image) : ?>
 						<div class="mhp-knowledge__media">
 							<?php
-							echo get_the_post_thumbnail(
-								$article_id,
-								'medium',
+							echo easyline_image(
+								(int) get_post_thumbnail_id( $article_id ),
+								array( 400, 0 ),
 								array(
 									'class'    => 'mhp-knowledge__image',
+									'alt'      => get_the_title( $article_id ),
 									'loading'  => 'lazy',
 									'decoding' => 'async',
 								)

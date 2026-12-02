@@ -10,32 +10,16 @@
       <?php get_sidebar(); ?>
        <div class="col-md-10 col-xs-12">
          <?php
-         $bg_select = get_field('bg_select',$post->ID);
-         $bg = get_field('bg',$post->ID);
-         $color = get_field('color',$post->ID);
-         $resolve_acf_image_url = static function ($image_field): string {
-           if (is_array($image_field)) {
-             return isset($image_field['url']) ? (string) $image_field['url'] : '';
-           }
-
-           if (is_numeric($image_field)) {
-             $image_url = wp_get_attachment_image_url((int) $image_field, 'full');
-             return $image_url ? (string) $image_url : '';
-           }
-
-           if (is_string($image_field) && filter_var($image_field, FILTER_VALIDATE_URL)) {
-             return $image_field;
-           }
-
-           return '';
-         };
-         $bg_image_url = $resolve_acf_image_url($bg);
-         $faq = get_field('faq_new',$post->ID);
-         if (!is_array($faq)) {
-           $faq = [];
+         $bg_select = get_field( 'bg_select', $post->ID );
+         $bg        = get_field( 'bg', $post->ID );
+         $bg_src    = easyline_image_src( easyline_attachment_id( $bg ), array( 1600, 0 ) );
+         $bg_url    = is_array( $bg_src ) ? $bg_src[0] : '';
+         $faq       = get_field( 'faq_new', $post->ID );
+         if ( ! is_array( $faq ) ) {
+           $faq = array();
          }
          ?>
-         <div class="products-page faq-page" <?php if ($bg_select=="bg" && $bg_image_url){ ?>style="background-image:url(<?php echo esc_url($bg_image_url); ?>);background-repeat:no-repeat;background-position:left;background-size:cover;" <?php } ?> <?php if ($bg_select=="color"){ ?>style="background:<?php echo esc_attr(get_field('color_bg',$post->ID)); ?>;" <?php } ?>>
+         <div class="products-page faq-page" <?php if ( $bg_select === 'bg' && $bg_url ) { ?>style="background-image:url(<?php echo esc_url( $bg_url ); ?>);background-repeat:no-repeat;background-position:left;background-size:cover;" <?php } ?> <?php if ( $bg_select === 'color' ) { ?>style="background:<?php echo esc_attr( (string) get_field( 'color_bg', $post->ID ) ); ?>;" <?php } ?>>
            <section class="breadcrumbs">
                  <ul class="list-unstyled breadcrumbs__list" itemscope="" itemtype="http://schema.org/BreadcrumbList">
                    <li class="breadcrumbs__item" itemprop="itemListElement" itemscope="" itemtype="http://schema.org/ListItem">
@@ -86,11 +70,22 @@
              </div>
            </div>
            <br/>
-          <?php $image = get_field("image",$post->ID);
-          $image_url = $resolve_acf_image_url($image);
-          if($image_url){ ?>
+          <?php
+          $image_id = easyline_attachment_id( get_field( 'image', $post->ID ) );
+          if ( $image_id > 0 ) {
+            ?>
            <div>
-           <img src="<?php echo esc_url($image_url); ?>" alt="<?php echo esc_attr( get_the_title() ); ?>" />
+           <?php
+           echo easyline_image( // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped
+             $image_id,
+             array( 1200, 0 ),
+             array(
+               'alt'      => get_the_title(),
+               'loading'  => 'lazy',
+               'decoding' => 'async',
+             )
+           );
+           ?>
            </div>
           <?php } ?>
          </div>

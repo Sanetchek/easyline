@@ -42,10 +42,9 @@ if ($title === '' && empty($items)) {
 						<div class="mhp-audience__icon">
 							<?php if ($icon_id) : ?>
 								<?php
-								echo wp_get_attachment_image(
-									$icon_id,
-									'thumbnail',
-									false,
+								echo easyline_image(
+									(int) $icon_id,
+									array( 150, 0 ),
 									array(
 										'alt'      => $item_title !== '' ? $item_title : '',
 										'loading'  => 'lazy',

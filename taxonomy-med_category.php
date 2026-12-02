@@ -49,7 +49,16 @@ get_header();
 								$term_image_id = get_term_meta($current_term->term_id, 'med_category_image_id', true);
 								if ($term_image_id) {
 									echo '<div class="med-category-image">';
-									echo wp_get_attachment_image($term_image_id, [0, 80], false, ['alt' => $current_term->name, 'class' => 'med-category-thumbnail', 'loading' => 'lazy', 'decoding' => 'async']);
+									echo easyline_image( // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped
+										(int) $term_image_id,
+										array( 0, 80 ),
+										array(
+											'alt'      => $current_term->name,
+											'class'    => 'med-category-thumbnail',
+											'loading'  => 'lazy',
+											'decoding' => 'async',
+										)
+									);
 									echo '</div>';
 								}
 								?>
@@ -96,11 +105,20 @@ get_header();
 											</div>
 											<a href="<?php echo add_query_arg('cat', $current_term->term_id, get_permalink()); ?>" class="image-link">
 												<?php
-												$img_id = get_post_thumbnail_id();
-												if ($img_id) {
-													echo wp_get_attachment_image($img_id, 'medium', false, ['alt' => get_the_title(), 'class' => 'image', 'loading' => 'lazy', 'decoding' => 'async']);
+												$img_id = (int) get_post_thumbnail_id();
+												if ($img_id > 0) {
+													echo easyline_image( // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped
+														$img_id,
+														array( 400, 0 ),
+														array(
+															'alt'      => get_the_title(),
+															'class'    => 'image',
+															'loading'  => 'lazy',
+															'decoding' => 'async',
+														)
+													);
 												} else {
-													echo '<img src="' . get_template_directory_uri() . '/img/product.png" class="image" alt="' . get_the_title() . '" />';
+													echo '<img src="' . esc_url( get_template_directory_uri() . '/img/product.png' ) . '" class="image" width="400" height="300" alt="' . esc_attr( get_the_title() ) . '" loading="lazy" decoding="async" />';
 												}
 												?>
 											</a>

@@ -53,12 +53,11 @@ get_header();
 											</div>
 											<a href="<?php echo esc_url(get_permalink($value_id)); ?>" class="image-link">
 												<?php
-												$img_id = get_post_thumbnail_id($value_id);
-												if ($img_id) {
-													echo wp_get_attachment_image(
+												$img_id = (int) get_post_thumbnail_id($value_id);
+												if ($img_id > 0) {
+													echo easyline_image( // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped
 														$img_id,
-														'medium',
-														false,
+														array( 400, 0 ),
 														array(
 															'alt'      => get_the_title($value_id),
 															'class'    => 'image',
@@ -67,7 +66,7 @@ get_header();
 														)
 													);
 												} else {
-													echo '<img src="' . esc_url(get_template_directory_uri() . '/img/product.png') . '" class="image" alt="' . esc_attr(get_the_title($value_id)) . '" />';
+													echo '<img src="' . esc_url(get_template_directory_uri() . '/img/product.png') . '" class="image" width="400" height="300" alt="' . esc_attr(get_the_title($value_id)) . '" loading="lazy" decoding="async" />';
 												}
 												?>
 											</a>

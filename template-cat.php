@@ -58,10 +58,19 @@ get_header();
 
 											<div class="product-item-shop__desc"><?php  echo category_description($cat->term_id); ?></div>
 
-										 <?php $thumbnail_id = get_term_meta( $cat->term_id, 'thumbnail_id', true );
-
-										 $image = wp_get_attachment_url( $thumbnail_id );  ?>
-											<a href="<?php echo esc_url( get_category_link( $cat->term_id ) ); ?>" class="image-link"><img src="<?php echo esc_url( $image ); ?>" class="image" alt="<?php echo esc_attr( $cat->name ); ?>" /></a>
+										 <?php $thumbnail_id = (int) get_term_meta( $cat->term_id, 'thumbnail_id', true ); ?>
+											<a href="<?php echo esc_url( get_category_link( $cat->term_id ) ); ?>" class="image-link"><?php
+												echo easyline_image( // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped
+													$thumbnail_id,
+													array( 400, 0 ),
+													array(
+														'class'    => 'image',
+														'alt'      => $cat->name,
+														'loading'  => 'lazy',
+														'decoding' => 'async',
+													)
+												);
+											?></a>
 											<div class="product-item-shop__more-wrap">
 												<a href="<?php echo get_category_link($cat->term_id); ?>" class="more"><?php echo __('לפרטים נוספים>', 'easyline'); ?></a>
 											</div>

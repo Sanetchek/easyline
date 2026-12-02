@@ -62,10 +62,9 @@ if ($title === '' && $subtitle === '' && $text === '' && $cta['url'] === '' && !
 	<div class="mhp-hero__media">
 		<?php if ($image_id) : ?>
 			<?php
-			echo wp_get_attachment_image(
-				$image_id,
-				'large',
-				false,
+			echo easyline_image(
+				(int) $image_id,
+				array( 800, 0 ),
 				array(
 					'class'         => 'mhp-hero__image',
 					'alt'           => '',

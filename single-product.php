@@ -10,26 +10,14 @@ $attachment_ids = $_product->get_gallery_attachment_ids();
 // variable usage
 global $product;
 $show_wishlist_btn = false;
-$get_acf_image_url = static function ($image_field): string {
-  if (is_array($image_field)) {
-    return isset($image_field['url']) ? (string) $image_field['url'] : '';
-  }
-
-  if (is_numeric($image_field)) {
-    $image_url = wp_get_attachment_image_url((int) $image_field, 'full');
-    return $image_url ? (string) $image_url : '';
-  }
-
-  if (is_string($image_field) && filter_var($image_field, FILTER_VALIDATE_URL)) {
-    return $image_field;
-  }
-
-  return '';
-};
-$image_below_description = get_field('image_below_description',$post->ID);
-$image_below_description_big = get_field('image_below_description_big',$post->ID);
-$image_below_description_url = $get_acf_image_url($image_below_description);
-$image_below_description_big_url = $get_acf_image_url($image_below_description_big);
+$image_below_description     = get_field( 'image_below_description', $post->ID );
+$image_below_description_big = get_field( 'image_below_description_big', $post->ID );
+$image_below_id              = easyline_attachment_id( $image_below_description );
+$image_below_big_id          = easyline_attachment_id( $image_below_description_big );
+$image_below_src             = $image_below_id > 0 ? easyline_image_src( $image_below_id, array( 400, 0 ) ) : null;
+$image_below_big_src         = $image_below_big_id > 0 ? easyline_image_src( $image_below_big_id, 'full' ) : null;
+$image_below_description_url = is_array( $image_below_src ) ? $image_below_src[0] : '';
+$image_below_description_big_url = is_array( $image_below_big_src ) ? $image_below_big_src[0] : '';
 ?>
 
 <main id="main" class="content-page" tabindex="-1">
@@ -71,7 +59,24 @@ $image_below_description_big_url = $get_acf_image_url($image_below_description_b
                         <span class="sale_message"><?php echo __('מבצע ', 'easyline'); ?></span>
                       <?php endif; ?>
 
-                      <a href="<?php the_post_thumbnail_url(); ?>" class="product_img"><?php the_post_thumbnail("thumbnail-215x300"); ?></a>
+                      <?php
+                      $product_thumb_id  = (int) get_post_thumbnail_id( $post->ID );
+                      $product_full_src  = $product_thumb_id > 0 ? easyline_image_src( $product_thumb_id, 'full' ) : null;
+                      $product_full_url  = is_array( $product_full_src ) ? $product_full_src[0] : '';
+                      ?>
+                      <a href="<?php echo esc_url( $product_full_url ); ?>" class="product_img">
+                        <?php
+                        echo easyline_image( // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped
+                          $product_thumb_id,
+                          array( 300, 0 ),
+                          array(
+                            'alt'      => get_the_title( $post->ID ),
+                            'loading'  => 'eager',
+                            'decoding' => 'async',
+                          )
+                        );
+                        ?>
+                      </a>
                     </div>
                   </div>
                 </div>
@@ -86,10 +91,20 @@ $image_below_description_big_url = $get_acf_image_url($image_below_description_b
                   </div>
 
                   <div class="info-product">
-                    <?php if($image_below_description_url){ ?>
+                    <?php if ( $image_below_id > 0 ) { ?>
                     <div class="image">
-                      <a href="<?php echo esc_url($image_below_description_big_url ?: $image_below_description_url); ?>" class="popup">
-                        <img src="<?php echo esc_url($image_below_description_url); ?>" alt="<?php echo esc_attr( get_the_title() ); ?>" />
+                      <a href="<?php echo esc_url( $image_below_description_big_url ?: $image_below_description_url ); ?>" class="popup">
+                        <?php
+                        echo easyline_image( // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped
+                          $image_below_id,
+                          array( 400, 0 ),
+                          array(
+                            'alt'      => get_the_title(),
+                            'loading'  => 'lazy',
+                            'decoding' => 'async',
+                          )
+                        );
+                        ?>
                       </a>
                     </div>
                   <?php } ?>
@@ -202,7 +217,17 @@ $image_below_description_big_url = $get_acf_image_url($image_below_description_b
                         <span class="title"><?php echo get_the_title( $related_product_id ); ?><br/>
                           <span class="price-hide"><?php echo $_product->get_regular_price(); ?> ₪</span>
                         </span>
-                        <?php echo get_the_post_thumbnail( $related_product_id ); ?>
+                        <?php
+                        echo easyline_image( // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped
+                          (int) get_post_thumbnail_id( $related_product_id ),
+                          array( 300, 0 ),
+                          array(
+                            'alt'      => get_the_title( $related_product_id ),
+                            'loading'  => 'lazy',
+                            'decoding' => 'async',
+                          )
+                        );
+                        ?>
                       </a>
                       <div class="button-wrap">
                         <a href="<?php echo get_the_permalink( $related_product_id ); ?>" class="product-btn"><?php echo __('לפרטים>', 'easyline'); ?></a>

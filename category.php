@@ -71,14 +71,26 @@ get_header();
 												<div class="product-item-shop__title">
 													<a href="<?php echo esc_url(get_permalink($value_id)); ?>"><?php echo esc_html(get_the_title($value_id)); ?></a>
 												</div>
-												<?php
-												$thumb_url = get_the_post_thumbnail_url($value_id, 'large');
-												if (!$thumb_url) {
-													$thumb_url = get_template_directory_uri() . '/img/shop.png';
-												}
-												?>
 												<a href="<?php echo esc_url(get_permalink($value_id)); ?>" class="image-link">
-													<img src="<?php echo esc_url($thumb_url); ?>" class="image" alt="<?php echo esc_attr(get_the_title($value_id)); ?>" />
+													<?php
+													$thumb_id = (int) get_post_thumbnail_id( $value_id );
+													if ( $thumb_id > 0 ) {
+														echo easyline_image( // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped
+															$thumb_id,
+															array( 600, 0 ),
+															array(
+																'class'    => 'image',
+																'alt'      => get_the_title( $value_id ),
+																'loading'  => 'lazy',
+																'decoding' => 'async',
+															)
+														);
+													} else {
+														?>
+														<img src="<?php echo esc_url( get_template_directory_uri() . '/img/shop.png' ); ?>" class="image" width="600" height="400" alt="<?php echo esc_attr( get_the_title( $value_id ) ); ?>" loading="lazy" decoding="async" />
+														<?php
+													}
+													?>
 												</a>
 												<div class="product-item-shop__desc" dir="auto"><?php echo esc_html(easyline_get_post_list_excerpt_plain($value_id)); ?></div>
 												<div class="product-item-shop__more-wrap">
