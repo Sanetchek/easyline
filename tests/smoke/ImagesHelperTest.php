@@ -33,6 +33,20 @@ images_assert(
 	|| strpos($images, "function_exists('liteimage')") !== false,
 	'liteimage() is guarded with function_exists'
 );
+images_assert(
+	strpos($images, 'function easyline_liteimage_enabled(') !== false,
+	'easyline_liteimage_enabled helper defined'
+);
+images_assert(
+	strpos($images, "apply_filters('easyline_use_liteimage', false)") !== false
+	|| strpos($images, 'apply_filters( \'easyline_use_liteimage\', false )') !== false,
+	'LiteImage disabled by default via easyline_use_liteimage filter'
+);
+images_assert(
+	strpos($images, "add_filter('wp_calculate_image_srcset', 'easyline_filter_liteimage_srcset'") !== false
+	|| strpos($images, 'add_filter( \'wp_calculate_image_srcset\', \'easyline_filter_liteimage_srcset\'') !== false,
+	'LiteImage URLs stripped from srcset when disabled'
+);
 images_assert(strpos($images, 'wp_get_attachment_image') !== false, 'WP attachment image fallback present');
 images_assert(strpos($images, 'wp_get_attachment_image_src') !== false, 'WP attachment src fallback present');
 images_assert(strpos($images, 'easyline_wp_size_from_thumb') !== false, 'thumb-to-WP-size mapper present');

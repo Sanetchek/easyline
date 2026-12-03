@@ -10,6 +10,42 @@ if (!defined('ABSPATH')) {
 }
 
 /**
+ * Whether LiteImage output is allowed for this request.
+ *
+ * Default false: production nginx returns 403 for *-liteimage-*.webp while
+ * original uploads remain readable. Re-enable with:
+ * add_filter( 'easyline_use_liteimage', '__return_true' );
+ */
+function easyline_liteimage_enabled(): bool
+{
+	return (bool) apply_filters('easyline_use_liteimage', false);
+}
+
+/**
+ * Drop LiteImage derivatives from responsive srcset (they remain in attachment
+ * metadata even when liteimage() is not used for the primary src).
+ *
+ * @param array<int,array{url:string,descriptor:string,value:int}>|false $sources
+ * @return array<int,array{url:string,descriptor:string,value:int}>|false
+ */
+function easyline_filter_liteimage_srcset($sources)
+{
+	if (!is_array($sources) || easyline_liteimage_enabled()) {
+		return $sources;
+	}
+
+	foreach ($sources as $width => $source) {
+		$url = isset($source['url']) ? (string) $source['url'] : '';
+		if ($url !== '' && strpos($url, '-liteimage-') !== false) {
+			unset($sources[$width]);
+		}
+	}
+
+	return $sources;
+}
+add_filter('wp_calculate_image_srcset', 'easyline_filter_liteimage_srcset', 100);
+
+/**
  * Resolve ACF image field / attachment value to an attachment ID.
  *
  * @param mixed $field Image array, attachment ID, or URL string.
@@ -132,7 +168,7 @@ function easyline_image(
 		$attr
 	);
 
-	if (function_exists('liteimage')) {
+	if (function_exists('liteimage') && easyline_liteimage_enabled()) {
 		$data = array_merge(
 			[
 				'thumb' => $thumb,
@@ -164,7 +200,8 @@ function easyline_image_src(int $id, $thumb = [1280, 0]): ?array
 	}
 
 	if (
-		function_exists('liteimage_downsize')
+		easyline_liteimage_enabled()
+		&& function_exists('liteimage_downsize')
 		&& class_exists('\LiteImage\Image\ThumbnailGenerator')
 	) {
 		$file = get_attached_file($id);
